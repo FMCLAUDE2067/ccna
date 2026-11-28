@@ -326,6 +326,20 @@ label.fl{display:block;font-size:10.5px;letter-spacing:.12em;color:var(--dim);ma
 .fface small{position:absolute;top:16px;left:0;right:0;font-size:10.5px;letter-spacing:.14em;color:var(--fade);font-weight:700}
 .fbtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 
+/* glossary */
+.gchips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;-webkit-overflow-scrolling:touch}
+.gchips::-webkit-scrollbar{display:none}
+.gchip{flex:0 0 auto;background:var(--panel);border:1px solid var(--line);color:var(--dim);font-size:12px;font-weight:600;padding:7px 11px;border-radius:99px;cursor:pointer;white-space:nowrap}
+.gchip.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.gletter{font-family:var(--num);font-weight:700;color:var(--acc);font-size:13px;letter-spacing:.1em;margin:16px 0 6px;position:sticky;top:0;background:var(--bg);padding:4px 0;z-index:1}
+.gterm{background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:11px 12px;margin-bottom:7px;cursor:pointer}
+.gterm.open{border-color:#2A5478;background:linear-gradient(160deg,#16243A,#141A24)}
+.gterm .gt{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.gterm .gt b{font-size:15px}
+.gterm .gt span{font-size:12px;color:var(--fade)}
+.gterm .gd{margin-top:9px;font-size:13.5px;line-height:1.55;color:#DCE2EA}
+.gterm .gm{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.gterm .gk{width:8px;height:8px;border-radius:50%;flex:0 0 auto;margin-left:auto}
 #toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:var(--raise);border:1px solid var(--line);color:var(--txt);padding:10px 14px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:all .25s;z-index:95;max-width:86%;text-align:center}
 #toast.on{opacity:1;transform:translateX(-50%)}
 .keybox{font-family:var(--mono);font-size:12px;word-break:break-all;background:#05070A;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0;color:#CFE9FF;user-select:all;-webkit-user-select:all}
@@ -364,7 +378,7 @@ ol.steps li{margin-bottom:4px}
   <div class="ov" id="lesson">
     <div class="lhead"><button class="iconb" id="lquit" aria-label="Quit">✕</button><div class="lprog"><i id="lbar"></i></div><div class="lxp" id="lxp">0 XP</div></div>
     <div class="lbody" id="lbody"></div>
-    <div class="lfoot"><button class="btn pri full" id="lcheck" disabled>Check</button></div>
+    <div class="lfoot"><div class="row"><button class="btn ghost" id="lidk" style="display:none;flex:0 0 auto">I don't know</button><button class="btn pri full" id="lcheck" disabled style="flex:1 1 auto">Check</button></div></div>
     <div class="fb" id="fb">
       <div class="fbh" id="fbh"></div>
       <div class="fbt" id="fbt"></div>
@@ -382,14 +396,26 @@ ol.steps li{margin-bottom:4px}
     <div class="lfoot"><div class="fbtns" id="fbtns" style="visibility:hidden"><button class="btn badb" data-g="0">Again</button><button class="btn pri" data-g="1">Good</button><button class="btn ok" data-g="2">Easy</button></div></div>
   </div>
 
+  <!-- glossary -->
+  <div class="ov" id="gloss">
+    <div class="lhead"><button class="iconb" id="gquit" aria-label="Close">✕</button><div style="flex:1 1 auto;font-family:var(--num);font-weight:700;font-size:17px">Terminology</div><div class="lxp" id="gcount" style="color:var(--fade);min-width:0"></div></div>
+    <div style="padding:0 16px 8px;flex:0 0 auto">
+      <input type="text" id="gsearch" placeholder="Search terms, acronyms, meanings…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <div class="gchips" id="gchips"></div>
+    </div>
+    <div class="lbody" id="glist" style="padding-top:0"></div>
+    <div class="lfoot"><button class="btn pri full" id="gdrill">Drill these terms</button></div>
+  </div>
+
   <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
   <div id="toast"></div>
 </div>
 
 <script src="content.js?v=1.7.0"></script>
+<script src="terms.js?v=1.0.0"></script>
 <script>
 'use strict';
-const VERSION = "1.7.0";
+const VERSION = "1.9.0";
 const C = window.CCNA;
 const $ = id => document.getElementById(id);
 const KEY = "ccnaRanked.db", CKEY = "ccnaRanked.cfg", GFILE = "ccna-progress.json", API = "https://api.github.com";
@@ -420,7 +446,7 @@ function toast(m){ const t = $("toast"); t.innerHTML = m; t.classList.add("on");
 /* ======================= state ======================= */
 function blankDb(){
   return { v:1, settings:{ ts:0, goal:50, unlockAll:false }, days:{}, q:{}, skills:{}, fc:{},
-           push:{ ts:0, on:false, hour:19, tz:"", publicKey:"", subs:{} } };
+           push:{ ts:0, on:false, hour:19, tz:"", publicKey:"", subs:{}, tod:{ on:false, start:8, end:22 } }, placement:null };
 }
 function normalise(d){
   const b = blankDb();
@@ -827,6 +853,37 @@ function makeGen(kind){
   return Object.assign({ id:"g:" + kind, type:"gen", kind, obj:GEN_OBJ[kind], sim:"g:" + kind }, g);
 }
 
+/* ======================= difficulty tiers ======================= */
+/* 1 = foundation (recall, definitions), 2 = exam-style (scenarios, commands), 3 = hard (show output, diagrams, traps).
+   A question can set lvl explicitly; otherwise it's inferred from its shape. */
+const GEN_LVL = { net:2, bcast:2, first:2, last:2, hosts:1, mask:1, fit:2, v6short:2, eui64:3, v6count:2, dbm:2, snr:1,
+  bid:2, rootsw:2, stpcost:2, lpm:3, adpick:2, ospfcost:2, fhrpmac:3, wildcard:2, aclhit:3, natterm:2, logsev:1, logtrap:2 };
+const SCENARIO = /(can't|cannot|fails|failing|won't|doesn't|stuck|shows|logs|what happens|why|most likely|best|fix|first)/i;
+function qLevel(q){
+  if (q.lvl) return q.lvl;
+  if (q.type === "gen") return GEN_LVL[q.kind] || 2;
+  if (q.trick) return 3;
+  if (q.type === "tap" || /<pre>/.test(q.q)) return 3;
+  if (q.type === "order" || q.type === "match") return 1;
+  if (q.type === "multi" || q.type === "cli") return 2;
+  const t = stripTags(q.q);
+  return SCENARIO.test(t) || t.length > 120 ? 2 : 1;
+}
+
+/* ======================= learner profile ======================= */
+/* A topic's score comes from real practice once there's enough of it, otherwise from the placement exam. */
+function obScore(o){
+  const m = objMastery(o);
+  if (m.seen >= 6) return m.m;
+  const p = db.placement;
+  if (p && p.obj) return o === "F" ? (p.dom ? p.dom["1"] : null) : (p.obj[o] != null ? p.obj[o] : null);
+  return null;
+}
+function obLevel(o){ const s = obScore(o); return s == null ? 0 : s < .45 ? 1 : s < .75 ? 2 : 3; }
+const TIER_NAME = ["", "Weak", "Developing", "Strong"];
+function skillTier(sk){ const ls = sk.obj.map(obLevel).filter(Boolean); return ls.length ? Math.min.apply(null, ls) : 0; }
+const DIST = { 1:[.6, .35, .05], 2:[.25, .5, .25], 3:[.1, .4, .5] };   /* share of easy / medium / hard per tier */
+
 /* ======================= CLI matching ======================= */
 function cliMatch(user, canon){
   const u = user.trim().toLowerCase().split(/\s+/), c = canon.trim().toLowerCase().split(/\s+/);
@@ -880,11 +937,15 @@ function diagramSvg(d, tap){
 /* ======================= lesson engine ======================= */
 let LS = null;
 function lessonFromSkill(sid){
-  const sk = SKMAP[sid], N = sk.size || 10, now = Date.now();
-  const pool = QS.filter(q => q.skill === sid);
+  const sk = SKMAP[sid], N = sk.size || 10, now = Date.now(), T = skillTier(sk);
+  let pool = QS.filter(q => q.skill === sid);
+  /* weak topics: hold trick questions back (as long as enough questions remain) */
+  if (T === 1){ const nt = pool.filter(q => !q.trick); if (nt.length >= N / 2) pool = nt; }
+  /* how well each question suits this learner's tier (random when there's no profile yet) */
+  const fit = {}; pool.forEach(q => fit[q.id] = (T ? DIST[T][qLevel(q) - 1] : .5) + Math.random() * .25);
   const due = pool.filter(q => isDue(q.id)).sort((a, b) => db.q[a.id].due - db.q[b.id].due);
-  const unseen = pool.filter(q => !db.q[q.id]);
-  const rest = shuffle(pool.filter(q => db.q[q.id] && !isDue(q.id))).sort((a, b) => qStrength(db.q[a.id]) - qStrength(db.q[b.id]));
+  const unseen = pool.filter(q => !db.q[q.id]).sort((a, b) => fit[b.id] - fit[a.id]);
+  const rest = pool.filter(q => db.q[q.id] && !isDue(q.id)).sort((a, b) => (qStrength(db.q[a.id]) - fit[a.id] * .6) - (qStrength(db.q[b.id]) - fit[b.id] * .6));
   let nGen = sk.gen ? (pool.length < 5 ? N - Math.min(pool.length, 2) : Math.round(N * .3)) : 0;
   const nStatic = N - nGen, picked = [], seen = new Set();
   [due.slice(0, 4), unseen, due.slice(4), rest].forEach(list => list.forEach(q => { if (picked.length < nStatic && !seen.has(q.id)){ seen.add(q.id); picked.push(q); } }));
@@ -899,6 +960,8 @@ function startLesson(items, opts){
     i:0, xp:0, right:0, wrong:0, firstTry:0, total:items.length, used:new Set(items.map(q => q.id)), follow:{},
     p0: readiness().p, lv0: levelOf(totalXP()).L, streak0: dayXP(ymd()) > 0, t0: Date.now() }, opts || {});
   $("lxp").textContent = "0 XP";
+  $("lidk").style.display = "none";
+  $("gloss").classList.remove("on");
   $("lesson").classList.add("on");
   showQ();
 }
@@ -910,7 +973,7 @@ function showQ(){
   $("fb").className = "fb";
   $("lcheck").disabled = true;
   $("lcheck").textContent = "Check";
-  $("lbar").style.width = (LS.i / LS.items.length * 100) + "%";
+  $("lbar").style.width = ((LS.placement ? LS.placement.n / PL_N : LS.i / LS.items.length) * 100) + "%";
   const ob = q.obj === "F" ? "Foundations" : (q.obj + " · " + (OBJMAP[q.obj] ? OBJMAP[q.obj].t : ""));
   let meta = '<div class="qmeta"><span class="tag dim">' + esc(ob) + "</span>";
   if (it.kind) meta += '<span class="tag' + (it.kind === "REVIEW" ? " warn" : it.kind === "SIMILAR" || it.kind === "TRY AGAIN" ? " xp" : "") + '">' + it.kind + "</span>";
@@ -1035,6 +1098,7 @@ function rGen(q, el){
 function doCheck(){
   if (!LS || LS.locked) return;
   LS.locked = true;
+  if (LS.placement){ const r = LS.ctl.check(); plAnswer(r.ok, false); return; }   /* no feedback during placement */
   const it = LS.items[LS.i], q = it.q, res = LS.ctl.check();
   if (it.first){ record(q.id, res.ok); if (res.ok) LS.firstTry++; }
   let gain = 0;
@@ -1071,6 +1135,7 @@ function doCheck(){
   LS.raf = requestAnimationFrame(() => fb.classList.add("on"));
 }
 function findSimilar(q){
+  if (q.term){ const t = TMAP[q.term], st = termStyles(t).filter(s => s !== q.style); return makeTermQ(t, pick(st)); }
   if (q.type === "gen") return makeGen(q.kind);
   const pool = QS.filter(x => x.id !== q.id && !LS.used.has(x.id));
   return pool.find(x => q.sim && x.sim === q.sim) || pool.find(x => q.card && x.card === q.card && x.obj === q.obj) || null;
@@ -1109,22 +1174,136 @@ $("lcheck").onclick = doCheck;
 $("fbnext").onclick = nextQ;
 $("fbcard").onclick = () => { const it = LS && LS.items[LS.i]; if (it) openCard(it.q.card); };
 $("lquit").onclick = () => {
-  if (LS && LS.i > 0 && !confirm("Quit this lesson? XP and answers so far are kept.")) return;
-  $("lesson").classList.remove("on"); LS = null; renderAll();
+  if (LS && LS.placement){ if (LS.placement.n > 0 && !confirm("Quit the placement exam? It won't produce a result, so you'll need to start again.")) return; }
+  else if (LS && LS.i > 0 && !confirm("Quit this lesson? XP and answers so far are kept.")) return;
+  $("lesson").classList.remove("on"); $("lidk").style.display = "none"; LS = null; renderAll();
 };
+$("lidk").onclick = () => { if (LS && LS.placement && !LS.locked){ LS.locked = true; plAnswer(false, true); } };
+
+/* ======================= placement exam ======================= */
+/* 30 adaptive questions weighted like the exam. Difficulty rises after a right answer and falls after a wrong one,
+   per domain. A correct answer often triggers a follow-up on the same topic a few questions later, to catch lucky
+   guesses. No feedback until the end. */
+const PL_N = 30, PL_QUOTA = { "1":8, "2":7, "3":6, "4":6, "5":3 };
+const plEligible = q => q.type !== "match" && q.obj && q.obj !== "F";   /* matching reveals answers as you go */
+function plPick(filter, target, P){
+  const c = QS.filter(q => plEligible(q) && filter(q) && !P.asked.has(q.id));
+  Object.keys(GEN_OBJ).forEach(k => { const id = "g:" + k; if (!P.asked.has(id)){ const stub = { id, obj:GEN_OBJ[k], type:"gen", kind:k, stub:true }; if (filter(stub)) c.push(stub); } });
+  if (!c.length) return null;
+  const key = {}; c.forEach(q => key[q.id] = Math.abs(qLevel(q) - target) + Math.random() * .9);
+  c.sort((a, b) => key[a.id] - key[b.id]);
+  return c[0].stub ? makeGen(c[0].kind) : c[0];
+}
+function startPlacement(){
+  closeSheet();
+  const P = { n:0, res:[], asked:new Set(), used:{}, diff:{}, pend:[] };
+  Object.keys(PL_QUOTA).forEach(d => { P.used[d] = 0; P.diff[d] = 2; });
+  LS = { placement:P, items:[], i:-1, xp:0, right:0, wrong:0, used:new Set(), follow:{}, t0:Date.now() };
+  $("lxp").textContent = "Placement";
+  $("lidk").style.display = "";
+  $("lesson").classList.add("on");
+  plNext();
+}
+function plNext(){
+  const P = LS.placement;
+  if (P.n >= PL_N) return finishPlacement();
+  let q = null, conf = null;
+  const ci = P.pend.findIndex(c => c.due <= P.n && P.used[c.d] < PL_QUOTA[c.d]);
+  if (ci >= 0){ conf = P.pend.splice(ci, 1)[0]; q = plPick(x => x.obj === conf.obj, conf.lvl, P); if (!q) conf = null; }
+  if (!q){
+    const ds = Object.keys(PL_QUOTA).filter(d => P.used[d] < PL_QUOTA[d]).sort((a, b) => (P.used[a] / PL_QUOTA[a] - P.used[b] / PL_QUOTA[b]) || (Math.random() - .5));
+    for (const d of ds){
+      const asked = o => P.res.filter(r => r.obj === o).length;
+      const objs = shuffle(C.objectives.filter(o => o.d === d).map(o => o.id)).sort((a, b) => asked(a) - asked(b));
+      for (const o of objs){ q = plPick(x => x.obj === o, P.diff[d], P); if (q) break; }
+      if (q) break;
+    }
+  }
+  if (!q) return finishPlacement();
+  P.asked.add(q.id);
+  LS.items.push({ q, first:true, root:null, kind:"", conf });
+  LS.i = LS.items.length - 1;
+  showQ();
+}
+function plAnswer(ok, idk){
+  const P = LS.placement, it = LS.items[LS.i], q = it.q, d = q.obj.split(".")[0], lvl = qLevel(q);
+  record(q.id, ok);   /* exam answers seed spaced repetition like any other answer */
+  P.res.push({ id:q.id, obj:q.obj, d, lvl, ok, idk, check:!!it.conf, lucky:false });
+  P.used[d]++; P.n++;
+  if (it.conf){ const orig = P.res[it.conf.ref]; if (orig && !ok) orig.lucky = true; }
+  else if (ok && Math.random() < .7) P.pend.push({ obj:q.obj, d, lvl, due:P.n + rnd(2, 5), ref:P.res.length - 1 });
+  P.diff[d] = ok ? Math.min(3, P.diff[d] + 1) : Math.max(1, P.diff[d] - 1);
+  save();
+  plNext();
+}
+function placementLevel(x){ return x < .4 ? "Beginner" : x < .7 ? "Intermediate" : "Advanced"; }
+function finishPlacement(){
+  const P = LS.placement, by = {};
+  /* a right answer is worth more the harder it was; a lucky guess counts half */
+  P.res.forEach(r => (by[r.obj] = by[r.obj] || []).push(r.ok ? (.4 + .2 * r.lvl) * (r.lucky ? .5 : 1) : 0));
+  const obj = {}, est = {}, dom = {};
+  Object.keys(by).forEach(o => obj[o] = by[o].reduce((a, b) => a + b, 0) / by[o].length);
+  C.domains.forEach(dd => { const v = C.objectives.filter(o => o.d === dd.id && obj[o.id] != null).map(o => obj[o.id]); dom[dd.id] = v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; });
+  C.objectives.forEach(o => { if (obj[o.id] == null){ obj[o.id] = dom[o.d]; est[o.id] = 1; } });
+  const overall = C.domains.reduce((a, dd) => a + dd.w / 100 * dom[dd.id], 0);
+  const level = placementLevel(overall);
+  const right = P.res.filter(r => r.ok).length, idk = P.res.filter(r => r.idk).length, lucky = P.res.filter(r => r.lucky).length;
+  /* test out a skill only when every topic in it was answered right at least twice (so luck is ruled out) */
+  const rightN = {}; P.res.forEach(r => { if (r.ok && !r.lucky) rightN[r.obj] = (rightN[r.obj] || 0) + 1; });
+  const testedOut = [];
+  C.skills.forEach(s => {
+    const strong = s.obj.every(o => o === "F" ? dom["1"] >= .85 : (obj[o] >= .75 && !est[o] && (rightN[o] || 0) >= 2));
+    if (strong && !crowns(s.id)){ db.skills[s.id] = { c:1, b:0, ts:Date.now(), out:true }; testedOut.push(s.title); }
+  });
+  db.placement = { ts:Date.now(), overall, level, obj, dom, est, n:P.res.length, right, idk, lucky, testedOut };
+  addXP(30);
+  save();
+  $("lesson").classList.remove("on"); $("lidk").style.display = "none"; LS = null;
+  showPlacementResult(true);
+}
+function showPlacementResult(fresh){
+  const p = db.placement; if (!p) return;
+  const ranked = C.objectives.filter(o => !p.est[o.id]).map(o => ({ o, s:p.obj[o.id] }));
+  const strong = ranked.filter(x => x.s >= .75).sort((a, b) => b.s - a.s).slice(0, 5);
+  const weak = ranked.filter(x => x.s < .45).sort((a, b) => a.s - b.s).slice(0, 6);
+  const lvlCol = { Beginner:"var(--warn)", Intermediate:"var(--acc)", Advanced:"var(--ok)" }[p.level];
+  let h = '<div class="burst" style="font-family:var(--num);font-size:13px;letter-spacing:.16em;color:var(--fade);font-weight:700">PLACEMENT RESULT</div>';
+  h += '<h1 style="color:' + lvlCol + '">' + p.level + "</h1>";
+  h += '<div class="sub">' + Math.round(p.overall * 100) + "% weighted score · " + p.right + " of " + p.n + " right" + (p.idk ? " · " + p.idk + " \"I don't know\"" : "") + "</div>";
+  h += '<div class="card" style="width:100%;text-align:left">';
+  C.domains.forEach(dd => { const v = p.dom[dd.id]; h += '<div class="dom"><div class="dt"><div>' + dd.id + ". " + dd.name + "</div><span>" + Math.round(v * 100) + '%</span></div><div class="bar"><i style="width:' + Math.round(v * 100) + "%;background:" + (v >= .75 ? "var(--ok)" : v >= .45 ? "var(--acc)" : "var(--warn)") + '"></i></div></div>'; });
+  h += "</div>";
+  const list = (arr, col) => arr.map(x => '<div class="ob"><b>' + x.o.id + '</b><span class="on">' + x.o.t + '</span><span class="ov2" style="color:' + col + '">' + Math.round(x.s * 100) + "%</span></div>").join("");
+  if (strong.length) h += '<div class="card" style="width:100%;text-align:left"><div class="hd">Strengths</div>' + list(strong, "var(--ok)") + "</div>";
+  if (weak.length) h += '<div class="card" style="width:100%;text-align:left"><div class="hd">Focus areas</div>' + list(weak, "var(--warn)") + "</div>";
+  h += '<div class="card" style="width:100%;text-align:left"><div class="hd">What changes now</div><div class="muted">' +
+    "• Weak topics get more foundation-level questions, no trick questions yet, and a short primer before you start.<br>" +
+    "• Strong topics get harder questions, show output to read, and trick questions.<br>" +
+    "• As you practise, your real results take over from this exam, topic by topic.<br>" +
+    (p.testedOut && p.testedOut.length ? "• Tested out of: <b style=\"color:var(--txt)\">" + p.testedOut.map(esc).join(", ") + "</b>.<br>" : "") +
+    (p.lucky ? "• " + p.lucky + " right answer" + (p.lucky > 1 ? "s" : "") + " looked like lucky guesses (the follow-up on the same topic was wrong), so they counted half.<br>" : "") +
+    "</div></div>";
+  $("resbody").innerHTML = h;
+  $("results").classList.add("on");
+}
 $("resdone").onclick = () => { $("results").classList.remove("on"); renderAll(); };
 
 /* ======================= practice queues ======================= */
 function unlockedQs(){ return QS.filter(q => skillState(q.skill) !== "lock"); }
+function termRecs(test){
+  const out = [];
+  for (const id in db.q){ if (id.indexOf("t:") !== 0) continue; const t = TMAP[id.slice(2)]; if (t && termUnlocked(t) && test(db.q[id], id)) out.push(makeTermQ(t)); }
+  return out;
+}
 function dueItems(){
   const out = unlockedQs().filter(q => isDue(q.id)).sort((a, b) => db.q[a.id].due - db.q[b.id].due);
   for (const k in GEN_OBJ) if (isDue("g:" + k)) out.push(makeGen(k));
-  return out;
+  return out.concat(termRecs((r, id) => isDue(id)));
 }
 function mistakeItems(){
   const out = unlockedQs().filter(q => { const r = db.q[q.id]; return r && r.h.slice(-1) === "0"; });
   for (const k in GEN_OBJ){ const r = db.q["g:" + k]; if (r && r.h.slice(-1) === "0") out.push(makeGen(k)); }
-  return out;
+  return out.concat(termRecs(r => r.h.slice(-1) === "0"));
 }
 function objItems(obj, n){
   const qs = unlockedQs().filter(q => q.obj === obj).sort((a, b) => qStrength(db.q[a.id]) - qStrength(db.q[b.id]));
@@ -1181,6 +1360,119 @@ $("fbtns").querySelectorAll("button").forEach(b => b.onclick = () => {
 });
 $("fquit").onclick = () => { $("flash").classList.remove("on"); FS = null; renderAll(); };
 
+/* ======================= terminology ======================= */
+const TERMS = (window.CCNA_TERMS && window.CCNA_TERMS.list) || [];
+const TMAP = {}; TERMS.forEach(t => TMAP[t.id] = t);
+const UNIT_OF = {}; C.units.forEach((u, i) => u.skills.forEach(s => UNIT_OF[s] = i + 1));
+const UNIT_CHIP = ["All", "1 · Infrastructure", "2 · Switching", "3 · Routing", "4 · Security", "5 · AI & Ops"];
+const termObj = t => SKMAP[t.sk] ? SKMAP[t.sk].obj[0] : "F";
+const termUnlocked = t => !!SKMAP[t.sk] && skillState(t.sk) !== "lock";
+/* weak or unknown topic → plain English first; developing or strong → technical first */
+const termSimple = t => obLevel(termObj(t)) <= 1;
+const termDef = t => termSimple(t) ? t.s : t.d;
+const normTerm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
+function termAccepts(t){
+  const out = new Set();
+  [t.t, t.x].concat(t.a || []).filter(Boolean).forEach(s => {
+    out.add(normTerm(s)); out.add(normTerm(s.replace(/\(.*?\)/g, "")));
+    s.split(/\s*\/\s*/).forEach(p => p && out.add(normTerm(p.replace(/\(.*?\)/g, ""))));
+  });
+  out.delete(""); return out;
+}
+function termStyles(t){ return t.x ? [0, 1, 2, 3] : [1, 2, 3]; }
+function makeTermQ(t, style){
+  if (style == null) style = pick(termStyles(t));
+  const def = termDef(t), simple = def === t.s;
+  const base = { id:"t:" + t.id, term:t.id, style, skill:t.sk, obj:termObj(t), lvl:style === 3 ? 2 : 1, sim:"term:" + t.id };
+  const why = "<b>" + esc(t.t) + "</b>" + (t.x ? " = <i>" + esc(t.x) + "</i>" : "") + ". " + esc(t.d);
+  let ds = shuffle(TERMS.filter(x => x.id !== t.id && UNIT_OF[x.sk] === UNIT_OF[t.sk]));
+  if (ds.length < 6) ds = shuffle(TERMS.filter(x => x.id !== t.id));
+  if (style === 0){
+    const opts = [t.x].concat(ds.filter(x => x.x && x.x !== t.x).slice(0, 3).map(x => x.x));
+    return Object.assign(base, { type:"mcq", q:"What does <b>" + esc(t.t) + "</b> stand for?", opts:opts.map(esc), ans:0, why });
+  }
+  if (style === 1){
+    const opts = [t.t].concat(ds.filter(x => x.t !== t.t).slice(0, 3).map(x => x.t));
+    return Object.assign(base, { type:"mcq", q:"Which term matches this?<br><i style=\"font-weight:500\">" + esc(def) + "</i>", opts:opts.map(esc), ans:0, why });
+  }
+  if (style === 2){
+    const opts = [def].concat(ds.slice(0, 3).map(x => simple ? x.s : x.d));
+    return Object.assign(base, { type:"mcq", q:"What does <b>" + esc(t.t) + "</b> mean?", opts:opts.map(esc), ans:0, why });
+  }
+  const ok = termAccepts(t);
+  return Object.assign(base, { type:"gen", input:"text", ph:"type the term", q:"Type the term:<br><i style=\"font-weight:500\">" + esc(def) + "</i>", ans:t.t + (t.x ? " (" + t.x + ")" : ""), check: v => ok.has(normTerm(v)), why });
+}
+function termDrill(list){
+  const pool = list.filter(termUnlocked), rec = t => db.q["t:" + t.id];
+  const due = pool.filter(t => isDue("t:" + t.id));
+  const unseen = shuffle(pool.filter(t => !rec(t)));
+  const rest = pool.filter(t => rec(t) && !isDue("t:" + t.id)).sort((a, b) => qStrength(rec(a)) - qStrength(rec(b)));
+  const chosen = [];
+  [due, unseen, rest].forEach(l => l.forEach(t => { if (chosen.length < 12 && chosen.indexOf(t) < 0) chosen.push(t); }));
+  return shuffle(chosen).map(t => makeTermQ(t));
+}
+
+let GL = { q:"", u:0, open:null, alt:{} };
+function glossList(){
+  const q = GL.q.trim().toLowerCase();
+  return TERMS.filter(termUnlocked)
+    .filter(t => !GL.u || UNIT_OF[t.sk] === GL.u)
+    .filter(t => !q || (t.t + " " + (t.x || "") + " " + t.s + " " + t.d).toLowerCase().indexOf(q) >= 0)
+    .sort((a, b) => a.t.localeCompare(b.t, "en", { sensitivity:"base" }));
+}
+function openGloss(focusId){
+  if (focusId){ GL.q = ""; GL.u = 0; GL.open = focusId; $("gsearch").value = ""; }
+  $("gloss").classList.add("on");
+  renderGloss();
+  if (focusId){ const el = document.querySelector('.gterm[data-id="' + focusId + '"]'); if (el) setTimeout(() => el.scrollIntoView({ block:"center" }), 60); }
+}
+function renderGloss(){
+  const all = TERMS.filter(termUnlocked), list = glossList(), locked = TERMS.length - all.length;
+  $("gcount").textContent = all.length + " / " + TERMS.length;
+  $("gchips").innerHTML = UNIT_CHIP.map((n, i) => '<button class="gchip' + (GL.u === i ? " on" : "") + '" data-u="' + i + '">' + n + "</button>").join("");
+  $("gchips").querySelectorAll(".gchip").forEach(b => b.onclick = () => { GL.u = +b.dataset.u; renderGloss(); });
+  let h = "", letter = "";
+  list.forEach(t => {
+    const L = /[a-z]/i.test(t.t[0]) ? t.t[0].toUpperCase() : "#";
+    if (L !== letter){ letter = L; h += '<div class="gletter">' + L + "</div>"; }
+    const open = GL.open === t.id, r = db.q["t:" + t.id];
+    const dot = !r ? "var(--track)" : r.h.slice(-1) === "0" ? "var(--bad)" : isDue("t:" + t.id) ? "var(--warn)" : "var(--ok)";
+    h += '<div class="gterm' + (open ? " open" : "") + '" data-id="' + t.id + '"><div class="gt"><b>' + esc(t.t) + "</b>" + (t.x ? "<span>" + esc(t.x) + "</span>" : "") + '<i class="gk" style="background:' + dot + '"></i></div>';
+    if (open){
+      const simpleFirst = termSimple(t), showSimple = GL.alt[t.id] ? !simpleFirst : simpleFirst;
+      h += '<div class="gd">' + esc(showSimple ? t.s : t.d) + "</div>" +
+        '<div class="gm"><span class="tag ' + (showSimple ? "warn" : "") + '">' + (showSimple ? "Plain English" : "Technical") + '</span>' +
+        '<span class="tag dim">' + (termObj(t) === "F" ? "Foundations" : termObj(t)) + "</span>" +
+        '<button class="btn sm ghost" data-act="alt">' + (showSimple ? "Technical version" : "Simpler version") + "</button>" +
+        '<button class="btn sm ghost" data-act="quiz">Quiz me</button></div>';
+    }
+    h += "</div>";
+  });
+  if (!list.length) h += '<div class="muted" style="text-align:center;padding:30px 0">' + (all.length ? "No terms match." : "Unlock a skill to start your glossary.") + "</div>";
+  if (locked) h += '<div class="muted" style="text-align:center;margin:18px 0 6px">🔒 ' + locked + " more terms unlock as you progress through the skills.</div>";
+  h += '<div class="muted" style="text-align:center;font-size:11px;margin-bottom:10px">Dot: grey new · green known · amber due · red missed last time</div>';
+  $("glist").innerHTML = h;
+  $("glist").querySelectorAll(".gterm").forEach(el => el.onclick = e => {
+    const id = el.dataset.id, act = e.target.dataset && e.target.dataset.act;
+    if (act === "alt"){ GL.alt[id] = !GL.alt[id]; renderGloss(); return; }
+    if (act === "quiz"){ const t = TMAP[id]; startLesson(shuffle(termStyles(t)).slice(0, 3).map(s => makeTermQ(t, s)), { title:"Quiz · " + t.t }); return; }
+    GL.open = GL.open === id ? null : id; renderGloss();
+  });
+  $("gdrill").textContent = list.length ? "Drill " + (list.length > 12 ? "12 of these " + list.length : "these " + list.length) + " terms" : "Drill terms";
+  $("gdrill").disabled = !list.length;
+}
+$("gsearch").oninput = e => { GL.q = e.target.value; GL.open = null; renderGloss(); $("glist").scrollTop = 0; };
+$("gquit").onclick = () => { $("gloss").classList.remove("on"); renderAll(); };
+$("gdrill").onclick = () => { const items = termDrill(glossList()); if (!items.length) return; startLesson(items, { title:"Terms drill" }); };
+function routeHash(){
+  const m = location.hash.match(/^#term=([\w-]+)/);
+  if (!m || !TMAP[m[1]]) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  if (LS || FS) return;
+  openGloss(m[1]);
+}
+window.addEventListener("hashchange", routeHash);
+
 /* ======================= modal helpers ======================= */
 function openSheet(html){ $("sheet").innerHTML = html; $("modal").classList.add("on"); }
 function closeSheet(){ $("modal").classList.remove("on"); }
@@ -1209,6 +1501,17 @@ function renderLearn(){
     '<div class="hm"><b>' + (tx >= goal ? "Daily goal hit 🎯" : tx > 0 ? "Keep going" : (s ? "Keep your " + s + "-day streak alive" : "Start a streak today")) + '</b><div class="muted">' +
     (tx >= goal ? "Extra lessons still push your rank up." : (goal - tx) + " XP to today's goal.") + "</div></div>" +
     '<div class="rk" onclick="go(\'rank\')">' + badge(rk, 46) + "<small>" + rk.name + "</small></div></div>";
+  if (!db.placement){
+    h += '<div class="card" style="border-color:#2A5478;background:linear-gradient(135deg,#16324A,#141C28)"><div class="hd" style="color:var(--acc)">Placement exam</div>' +
+      '<div style="font-weight:700;font-size:15px;margin-bottom:4px">Find your level first</div>' +
+      '<div class="muted" style="margin-bottom:12px">30 adaptive questions across all 5 domains, about 12 minutes. No feedback until the end. The app then tailors every lesson to your strengths and weaknesses.</div>' +
+      '<button class="btn pri full" onclick="startPlacement()">Start placement exam</button></div>';
+  } else {
+    const focus = C.objectives.map(o => ({ o, s:obScore(o.id) })).filter(x => x.s != null && x.s < .75).sort((a, b) => a.s - b.s).slice(0, 3);
+    h += '<div class="card"><div class="hd">Your focus areas <span>' + esc(db.placement.level) + ' · <a href="#" style="color:var(--acc)" onclick="showPlacementResult();return false">placement result</a></span></div>' +
+      (focus.length ? focus.map(x => '<div class="ob" onclick="practiceObj(\'' + x.o.id + '\')"><b>' + x.o.id + '</b><span class="on">' + x.o.t + '</span><span class="ov2" style="color:' + (x.s < .45 ? "var(--warn)" : "var(--acc)") + '">' + Math.round(x.s * 100) + "%</span></div>").join("")
+        : '<div class="muted">Nothing below Strong right now. Keep your reviews going.</div>') + "</div>";
+  }
   const cur = currentSkill();
   C.units.forEach((u, ui) => {
     const sks = u.skills.filter(id => SKMAP[id]);
@@ -1242,6 +1545,10 @@ function openSkill(id){
   const m = sk.obj.reduce((a, o) => a + objMastery(o).m, 0) / sk.obj.length;
   const cards = [...new Set(QS.filter(q => q.skill === id && q.card).map(q => q.card))];
   let h = '<button class="btn sm ghost x" onclick="closeSheet()">Close</button><span class="tag">' + esc(objs) + "</span><h3>" + sk.title + '</h3><div class="muted" style="margin-bottom:14px">' + sk.desc + "</div>";
+  const T = skillTier(sk);
+  if (T) h += '<div style="margin:-6px 0 12px"><span class="tag ' + (T === 1 ? "warn" : T === 3 ? "xp" : "") + '">Your level here: ' + TIER_NAME[T] + "</span>" +
+    (db.skills[id] && db.skills[id].out ? ' <span class="tag dim">Tested out</span>' : "") + '<div class="muted" style="margin-top:6px">' +
+    (T === 1 ? "You'll get foundation questions first, with no trick questions yet." : T === 3 ? "You'll get harder questions, show output to read, and trick questions." : "You'll get a mix of foundation and exam-style questions.") + "</div></div>";
   h += '<div class="row" style="margin-bottom:6px;justify-content:space-between"><span class="muted">Level ' + c + " of 3</span><span class=\"muted\">Mastery " + Math.round(m * 100) + "%</span></div>";
   h += '<div class="bar" style="margin-bottom:16px"><i style="width:' + Math.round(m * 100) + '%"></i></div>';
   if (st === "lock"){
@@ -1255,7 +1562,22 @@ function openSkill(id){
   }
   openSheet(h);
 }
-function startSkill(id){ startLesson(lessonFromSkill(id), { skill:id, title:SKMAP[id].title }); }
+function startSkill(id){
+  const sk = SKMAP[id];
+  /* weak topic, first time through: teach before testing */
+  if (skillTier(sk) === 1 && !crowns(id)){
+    const cards = [...new Set(QS.filter(q => q.skill === id && q.card).map(q => q.card))].slice(0, 2);
+    if (cards.length){
+      let h = '<button class="btn sm ghost x" onclick="closeSheet()">Close</button><span class="tag warn">Learn first</span><h3>' + esc(sk.title) + '</h3>' +
+        '<div class="muted" style="margin-bottom:12px">This is one of your focus areas, so here\'s a quick primer before the questions.</div>';
+      cards.forEach(k => h += '<div class="card"><div class="hd">' + C.cards[k].t + '</div><div class="cb">' + C.cards[k].b + "</div></div>");
+      h += '<button class="btn pri full" onclick="closeSheet();startSkillNow(\'' + id + '\')">Got it, start the lesson</button>';
+      openSheet(h); return;
+    }
+  }
+  startSkillNow(id);
+}
+function startSkillNow(id){ startLesson(lessonFromSkill(id), { skill:id, title:SKMAP[id].title }); }
 
 function renderPractice(){
   const due = dueItems().length, mis = mistakeItems().length, fc = fcDue().length, w = weakestObj();
@@ -1265,6 +1587,8 @@ function renderPractice(){
   h += row(mis > 0, "var(--bad-soft);color:var(--bad)", "✕", "Fix my mistakes", mis ? "Questions you got wrong last time" : "No outstanding mistakes", mis || "", "practice('mis')");
   h += row(!!w, "var(--acc-soft);color:var(--acc)", "◎", "Weakest topic", w ? (w.o === "F" ? "Foundations" : w.o + " " + OBJMAP[w.o].t) + " · " + Math.round(w.m * 100) + "%" : "Unlock a skill first", "", "practice('weak')");
   h += row(fcUnlocked().length > 0, "rgba(155,135,255,.15);color:var(--xp)", "▤", "Flashcards", fc ? fc + " cards due" : "Quick recall, any time", fc || "", "startFlash()");
+  const tu = TERMS.filter(termUnlocked).length, tdue = termRecs((r, id) => isDue(id)).length;
+  h += row(tu > 0, "var(--acc-soft);color:var(--acc)", "Aa", "Terminology", tu ? tu + " terms · glossary A–Z and terms drill" + (tdue ? " · " + tdue + " due" : "") : "Unlock a skill to start your glossary", tdue || "", "openGloss()");
   const tq = unlockedQs().filter(q => q.trick).length;
   h += row(tq > 0, "rgba(255,181,71,.15);color:var(--warn)", "?!", "Trick question gauntlet", tq ? "Questions worded to catch you out" : "Unlock skills to find trick questions", tq || "", "practice('trick')");
   h += '<div class="hd" style="margin-top:20px">Drills</div>';
@@ -1314,6 +1638,11 @@ function renderRank(){
   h += '<div class="bar" style="margin-top:10px"><i style="width:' + (rk.ssl ? 100 : rk.frac * 100) + '%"></i></div>';
   h += '<div class="verdict">' + verdict(R.p) + "</div></div>";
 
+  const PLC = db.placement;
+  h += '<div class="card"><div class="hd">Placement exam <span>' + (PLC ? new Date(PLC.ts).toLocaleDateString("en-AU") : "not taken") + "</span></div>" +
+    (PLC ? '<div class="row" style="justify-content:space-between;margin-bottom:10px"><div><b style="font-family:var(--num);font-size:20px">' + esc(PLC.level) + '</b><div class="muted">' + Math.round(PLC.overall * 100) + "% · " + PLC.right + "/" + PLC.n + ' right</div></div><button class="btn sm ghost" onclick="showPlacementResult()">View</button></div>' :
+      '<div class="muted" style="margin-bottom:10px">Take it to tailor lessons to your strengths and weaknesses.</div>') +
+    '<button class="btn sm ' + (PLC ? "ghost" : "pri") + ' full" onclick="startPlacement()">' + (PLC ? "Retake placement exam" : "Start placement exam") + "</button></div>";
   h += '<div class="card"><div class="hd">Content coverage <span>' + R.covered + " of " + C.objectives.length + " objectives</span></div>" +
     (R.covered >= C.objectives.length
       ? '<div class="muted">Every objective in the ' + esc(C.exam) + ' blueprint has questions. Your rank can reach <b style="color:var(--txt)">Supersonic Legend</b>, and Grand Champion (80%) is the exam-ready line.</div></div>'
@@ -1372,6 +1701,17 @@ function renderSet(){
   }
   h += '<div class="muted" style="margin-top:12px">No push? <a href="#" onclick="icsReminder();return false" style="color:var(--acc)">Add a daily Calendar reminder instead</a>.</div></div>';
 
+  const TD = db.push.tod || { on:false, start:8, end:22 }, tdh = todHours(TD.start || 8, TD.end || 22);
+  h += '<div class="card"><div class="hd">Term of the day <span>separate from the study reminder</span></div>' +
+    '<div class="setrow"><div><b style="font-size:14px">First notification</b><div class="muted">Then every 5 hours until 10 pm</div></div><select id="todstart" style="width:110px" onchange="setTodStart(this.value)">' +
+    [6, 7, 8, 9, 10, 11, 12].map(hh => '<option value="' + hh + '"' + ((TD.start || 8) === hh ? " selected" : "") + ">" + fmtHour(hh) + "</option>").join("") + "</select></div>" +
+    '<div class="muted" style="margin:6px 0 10px">Sends at <b style="color:var(--txt)">' + tdh.map(fmtHour).join(", ") + "</b>. The first one teaches the term, and the later ones check you still remember it. Terms you've missed are picked first. Tap the notification to open the term.</div>" +
+    '<div class="g2">' + (TD.on ? '<button class="btn sm ghost" onclick="todOff()">Turn off</button>' : '<button class="btn sm pri" onclick="todOn()">Turn on</button>') +
+    '<button class="btn sm ghost" onclick="openGloss()">Open glossary</button></div>' +
+    '<div class="msg" id="todMsg">' + (TD.on ? "On · " + Object.keys(db.push.subs || {}).length + " device(s)" : "Off") + "</div></div>";
+
+  h += '<div class="card"><div class="hd">Placement exam</div><div class="muted" style="margin-bottom:10px">' + (db.placement ? "Last taken " + new Date(db.placement.ts).toLocaleDateString("en-AU") + ": " + esc(db.placement.level) + "." : "Not taken yet.") +
+    ' Retaking replaces the old result. Your XP, streak and progress are kept.</div><button class="btn sm ghost full" onclick="startPlacement()">' + (db.placement ? "Retake placement exam" : "Start placement exam") + "</button></div>";
   h += '<div class="card"><div class="hd">Learning</div><div class="setrow"><div><b style="font-size:14px">Unlock all skills</b><div class="muted">Skip ahead on topics you already know</div></div><div class="sw' + (db.settings.unlockAll ? " on" : "") + '" onclick="toggleUnlock()"></div></div></div>';
 
   h += '<div class="card"><div class="hd">Backup</div><div class="g2"><button class="btn sm ghost" onclick="exportFile()">Export file</button><button class="btn sm ghost" onclick="$(\'impf\').click()">Import file</button></div><input type="file" id="impf" accept="application/json" style="display:none" onchange="importFile(this)">' +
@@ -1446,7 +1786,7 @@ function gh(path, opts){
     return res.json();
   });
 }
-function payload(){ return { v:1, app:"ccna-ranked", settings:db.settings, days:db.days, q:db.q, skills:db.skills, fc:db.fc, push:db.push }; }
+function payload(){ return { v:1, app:"ccna-ranked", settings:db.settings, days:db.days, q:db.q, skills:db.skills, fc:db.fc, push:db.push, placement:db.placement }; }
 let stale = false;
 function merge(remote){
   remote = normalise(remote);
@@ -1472,8 +1812,11 @@ function merge(remote){
     if ((t.b || 0) > (m.b || 0)){ m.b = t.b; changed = true; } else if ((m.b || 0) > (t.b || 0)) stale = true;
   }
   for (const id in db.skills) if (!(id in remote.skills)) stale = true;
+  const rpl = remote.placement, lpl = db.placement;
+  if (rpl && (!lpl || (rpl.ts || 0) > (lpl.ts || 0))){ db.placement = rpl; changed = true; }
+  else if (lpl && (!rpl || (lpl.ts || 0) > (rpl.ts || 0))) stale = true;
   const rp = remote.push, lp = db.push;
-  if ((rp.ts || 0) > (lp.ts || 0)){ ["on","hour","tz","publicKey"].forEach(k => lp[k] = rp[k]); lp.ts = rp.ts; changed = true; }
+  if ((rp.ts || 0) > (lp.ts || 0)){ ["on","hour","tz","publicKey","tod"].forEach(k => { if (rp[k] !== undefined) lp[k] = rp[k]; }); lp.ts = rp.ts; changed = true; }
   else if ((lp.ts || 0) > (rp.ts || 0)) stale = true;
   for (const k in rp.subs) if (!lp.subs[k]){ lp.subs[k] = rp.subs[k]; changed = true; }
   for (const k in lp.subs) if (!rp.subs[k]) stale = true;
@@ -1535,14 +1878,33 @@ function hashStr(s){ let h = 5381; for (let i = 0; i < s.length; i++) h = ((h <<
 function pushMsg(m, bad){ const el = $("pushMsg"); if (el){ el.textContent = m; el.className = "msg" + (bad ? " bad" : ""); } }
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
 const standalone = window.navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+function todMsg(m, bad){ const el = $("todMsg"); if (el){ el.textContent = m; el.className = "msg" + (bad ? " bad" : ""); } }
+function todHours(start, end){ const out = []; for (let h = start; h <= (end || 22); h += 5) out.push(h); return out; }
+const fmtHour = h => (h % 12 || 12) + (h < 12 ? " am" : " pm");
+/* term of the day: shares the device's push subscription but has its own on/off and schedule */
+async function todOn(){
+  todMsg("Setting up…");
+  if (!(await ensurePush(todMsg))) return;
+  db.push.tod = { on:true, start:+$("todstart").value, end:22 };
+  db.push.ts = Date.now(); save(); sync(true); renderSet();
+  todMsg("On · " + todHours(db.push.tod.start).map(fmtHour).join(", ") + (cfg.vapidPriv ? ". Finish the one-time GitHub setup below." : ""));
+}
+function todOff(){ db.push.tod = Object.assign({}, db.push.tod, { on:false }); db.push.ts = Date.now(); save(); renderSet(); }
+function setTodStart(v){ db.push.tod = Object.assign({ end:22 }, db.push.tod, { start:+v }); db.push.ts = Date.now(); save(); renderSet(); }
 async function pushOn(){
+  pushMsg("Setting up…");
+  if (!(await ensurePush(pushMsg))) return;
+  db.push.on = true; db.push.hour = +$("rhour").value; db.push.ts = Date.now();
+  save(); sync(true); renderSet();
+  pushMsg(cfg.vapidPriv ? "On. Finish the one-time GitHub setup below." : "On for this device.");
+}
+async function ensurePush(msg){
   if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)){
-    pushMsg(isIOS && !standalone ? "On iPhone: Share → Add to Home Screen, open the app from that icon, then try again (iOS 16.4 or later)." : "This browser doesn't support push notifications.", true); return;
+    msg(isIOS && !standalone ? "On iPhone: Share → Add to Home Screen, open the app from that icon, then try again (iOS 16.4 or later)." : "This browser doesn't support push notifications.", true); return false;
   }
   const perm = await Notification.requestPermission();
-  if (perm !== "granted"){ pushMsg("Notifications were blocked. Allow them in Settings → Notifications → CCNA Ranked.", true); return; }
+  if (perm !== "granted"){ msg("Notifications were blocked. Allow them in Settings → Notifications → CCNA Ranked.", true); return false; }
   try {
-    pushMsg("Setting up…");
     const reg = await navigator.serviceWorker.register("sw.js"); await navigator.serviceWorker.ready;
     if (!db.push.publicKey){
       const kp = await crypto.subtle.generateKey({ name:"ECDSA", namedCurve:"P-256" }, true, ["sign", "verify"]);
@@ -1555,10 +1917,9 @@ async function pushOn(){
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey: unb64u(db.push.publicKey) });
     const j = sub.toJSON();
     db.push.subs[hashStr(j.endpoint)] = { endpoint:j.endpoint, keys:j.keys, dev:cfg.dev, ts:Date.now() };
-    db.push.on = true; db.push.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; db.push.hour = +$("rhour").value; db.push.ts = Date.now();
-    save(); sync(true); renderSet();
-    pushMsg(cfg.vapidPriv ? "On. Finish the one-time GitHub setup below." : "On for this device.");
-  } catch(e){ pushMsg("Couldn't subscribe: " + e.message, true); }
+    db.push.tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return true;
+  } catch(e){ msg("Couldn't subscribe: " + e.message, true); return false; }
 }
 function pushOff(){ db.push.on = false; db.push.ts = Date.now(); save(); renderSet(); }
 function setHour(v){ db.push.hour = +v; db.push.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; db.push.ts = Date.now(); save(); }
@@ -1599,7 +1960,7 @@ document.addEventListener("keydown", e => {
   if ($("fb").classList.contains("on")){ e.preventDefault(); nextQ(); }
   else if (LS && !$("lcheck").disabled && document.activeElement.tagName !== "INPUT"){ e.preventDefault(); doCheck(); }
 });
-renderAll(); refreshStatus(); boot(); sync(true);
+renderAll(); refreshStatus(); boot(); sync(true); routeHash();
 if (db.push.on && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
