@@ -213,7 +213,8 @@ label.fl{display:block;font-size:10.5px;letter-spacing:.12em;color:var(--dim);ma
 .lfoot{padding:12px 16px 16px;border-top:1px solid var(--line2);flex:0 0 auto}
 .qmeta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .qtext{font-size:18px;font-weight:600;line-height:1.45;margin-bottom:18px}
-.qtext code{font-size:.85em}
+.qtext code,.opt code,.fbt code{font-size:.85em;overflow-wrap:anywhere}
+.qtext pre,.fbt pre{font-family:var(--mono);font-size:11px;line-height:1.5;font-weight:400;background:#05070A;border:1px solid var(--line);border-radius:10px;padding:10px;margin:10px 0 2px;overflow-x:auto;white-space:pre;color:#CFE9FF}
 .hint{font-size:12px;color:var(--fade);margin:-8px 0 12px}
 .opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--panel);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:13px 13px;margin-bottom:10px;font-size:15px;line-height:1.4;cursor:pointer}
 .opt .ol{flex:0 0 auto;width:26px;height:26px;border-radius:8px;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--fade)}
@@ -270,6 +271,8 @@ label.fl{display:block;font-size:10.5px;letter-spacing:.12em;color:var(--dim);ma
 .fbt .ca{margin-bottom:8px}
 .fbt .ca b{color:#fff}
 .fbt p{margin-bottom:6px}
+.fbt .trapline{border-left:3px solid var(--warn);padding:4px 0 4px 10px;color:#FFE2B3;margin-top:8px}
+.fbt .trapline b{color:var(--warn)}
 .fbx{display:flex;gap:8px}
 .fbx .btn{flex:1 1 0}
 .fbx .btn.ghost{flex:0 0 auto;border-color:rgba(255,255,255,.25);font-size:11.5px}
@@ -383,10 +386,10 @@ ol.steps li{margin-bottom:4px}
   <div id="toast"></div>
 </div>
 
-<script src="content.js?v=1.2.0"></script>
+<script src="content.js?v=1.7.0"></script>
 <script>
 'use strict';
-const VERSION = "1.2.0";
+const VERSION = "1.7.0";
 const C = window.CCNA;
 const $ = id => document.getElementById(id);
 const KEY = "ccnaRanked.db", CKEY = "ccnaRanked.cfg", GFILE = "ccna-progress.json", API = "https://api.github.com";
@@ -448,7 +451,25 @@ function streak(){
 }
 
 /* ======================= mastery and readiness ======================= */
-const GEN_OBJ = { net:"1.3", bcast:"1.3", first:"1.3", last:"1.3", hosts:"1.3", mask:"1.3", fit:"1.3", v6short:"1.4", eui64:"1.4", v6count:"1.4", dbm:"1.5", snr:"1.5" };
+const GEN_OBJ = { net:"1.3", bcast:"1.3", first:"1.3", last:"1.3", hosts:"1.3", mask:"1.3", fit:"1.3", v6short:"1.4", eui64:"1.4", v6count:"1.4", dbm:"1.5", snr:"1.5", bid:"2.5", rootsw:"2.5", stpcost:"2.5", lpm:"3.1", adpick:"3.1", ospfcost:"3.3", fhrpmac:"3.4", wildcard:"4.6", aclhit:"4.6", natterm:"4.3", logsev:"5.6", logtrap:"5.6" };
+const SEV = ["emergencies", "alerts", "critical", "errors", "warnings", "notifications", "informational", "debugging"];
+const LOGS = [
+  ["LINK", 3, "UPDOWN", "Interface GigabitEthernet0/1, changed state to down"],
+  ["LINEPROTO", 5, "UPDOWN", "Line protocol on Interface GigabitEthernet0/1, changed state to up"],
+  ["OSPF", 5, "ADJCHG", "Process 1, Nbr 2.2.2.2 on GigabitEthernet0/0 from LOADING to FULL, Loading Done"],
+  ["SYS", 5, "CONFIG_I", "Configured from console by admin on vty0 (10.1.1.50)"],
+  ["SEC_LOGIN", 4, "LOGIN_FAILED", "Login failed [user: admin] [Source: 10.9.9.9] [localport: 22]"],
+  ["SPANTREE", 2, "BLOCK_BPDUGUARD", "Received BPDU on port Gi0/12 with BPDU Guard enabled. Disabling port."],
+  ["PM", 4, "ERR_DISABLE", "psecure-violation error detected on Gi0/5, putting Gi0/5 in err-disable state"],
+  ["DUAL", 5, "NBRCHANGE", "EIGRP-IPv4 100: Neighbor 10.0.0.2 (Gi0/0) is up: new adjacency"],
+  ["SYS", 6, "LOGGINGHOST_STARTSTOP", "Logging to host 10.1.1.9 port 514 started"],
+  ["CDP", 4, "NATIVE_VLAN_MISMATCH", "Native VLAN mismatch discovered on GigabitEthernet0/1 (1), with SW2 GigabitEthernet0/1 (99)"],
+  ["PLATFORM_ENV", 1, "FAN_FAILURE", "Fan tray failure detected"],
+  ["SYS", 0, "SYS_LCPERR0", "System is unusable: memory corruption detected"],
+  ["DHCPD", 4, "PING_CONFLICT", "DHCP address conflict: server pinged 10.1.10.20"],
+  ["HSRP", 5, "STATECHANGE", "GigabitEthernet0/1 Grp 10 state Standby -> Active"]
+];
+const logLine = l => "*Nov 28 09:" + pad(rnd(0, 59)) + ":" + pad(rnd(0, 59)) + "." + String(rnd(0, 999)).padStart(3, "0") + ": %" + l[0] + "-" + l[1] + "-" + l[2] + ": " + l[3];
 const OBJ_ITEMS = {};
 C.objectives.concat([{id:"F"}]).forEach(o => OBJ_ITEMS[o.id] = []);
 QS.forEach(q => (OBJ_ITEMS[q.obj] = OBJ_ITEMS[q.obj] || []).push(q.id));
@@ -672,6 +693,111 @@ const GEN = {
       ? { q:"Convert <b>" + mw + " mW</b> to dBm.", input:"num", ph:"dBm", ans:db + " dBm", card:"rfmath", check: v => num(v) === db, why }
       : { q:"Convert <b>" + db + " dBm</b> to milliwatts.", input:"num", ph:"mW", ans:mw + " mW", card:"rfmath", check: v => num(v) === mw, why };
   },
+  bid: () => { const p = 4096 * rnd(0, 15), v = pick([1, 10, 20, 30, 99, rnd(2, 999), rnd(100, 4094)]), r = p + v;
+    return { q:"A switch is configured with <code>spanning-tree vlan " + v + " priority " + p + "</code>. What bridge priority does <code>show spanning-tree vlan " + v + "</code> display?", input:"num", ph:"priority", ans:String(r), card:"stpelect",
+      check: v2 => Number(String(v2).replace(/[,\s]/g, "")) === r,
+      why:"The displayed priority = configured priority + VLAN ID (the extended system ID). " + p + " + " + v + " = <b>" + r + "</b>." }; },
+  rootsw: () => {
+    const hx = () => rnd(0, 0xffff).toString(16).padStart(4, "0");
+    let sw;
+    do { sw = ["SW1", "SW2", "SW3"].map(n => ({ n, p: pick([24576, 28672, 32768, 32768, 32768]) + 1, mac: "00" + rnd(16, 99) + "." + hx() + "." + hx() })); }
+    while (new Set(sw.map(s => s.p + s.mac)).size < 3);
+    const macN = s => parseInt(s.mac.replace(/\./g, ""), 16);
+    const win = sw.slice().sort((a, b) => a.p - b.p || macN(a) - macN(b))[0];
+    const tieP = sw.filter(s => s.p === win.p).length > 1;
+    return { q:"Which switch becomes the root bridge for VLAN 1?<pre>" + sw.map(s => s.n + "  priority " + s.p + "  MAC " + s.mac).join("\n") + "</pre>", input:"text", ph:"SW1, SW2 or SW3", ans:win.n, card:"stpelect",
+      check: v => String(v).trim().toUpperCase().replace(/\s/g, "") === win.n,
+      why:"Lowest bridge ID wins: compare priority first" + (tieP ? ". Priorities tie at " + win.p + ", so the <b>lowest MAC</b> decides" : ", and " + win.n + " has the lowest (" + win.p + ")") + ". Root: <b>" + win.n + "</b>." }; },
+  stpcost: () => {
+    const C2 = { "10 Mbps":100, "100 Mbps":19, "1 Gbps":4, "10 Gbps":2 }, ks = Object.keys(C2);
+    const hops = Array.from({ length: rnd(2, 3) }, () => pick(ks)), tot = hops.reduce((a, k) => a + C2[k], 0);
+    return { q:"Using default short STP costs, what is SW4's root path cost if its path to the root crosses: <b>" + hops.join(" → ") + "</b>?", input:"num", ph:"cost", ans:String(tot), card:"stpelect",
+      check: v => Number(String(v).trim()) === tot,
+      why:"Costs: 10 Mbps 100 · 100 Mbps 19 · 1 Gbps 4 · 10 Gbps 2. " + hops.map(k => C2[k]).join(" + ") + " = <b>" + tot + "</b>." }; },
+  lpm: () => {
+    const x = rnd(1, 250), y = rnd(1, 250), hp = shuffle([2, 6, 10, 14, 18]).map(n => "172.16.0." + n), m = 32 * rnd(1, 6);
+    const R = [
+      { net:"0.0.0.0/0",                  code:"S*", ad:"[1/0]",    nh:hp[0] },
+      { net:"10.0.0.0/8",                 code:"O",  ad:"[110/40]", nh:hp[1] },
+      { net:"10." + x + ".0.0/16",        code:"O",  ad:"[110/30]", nh:hp[2] },
+      { net:"10." + x + "." + y + ".0/24",code:"S",  ad:"[1/0]",    nh:hp[3] },
+      { net:"10." + x + "." + y + "." + m + "/27", code:"O", ad:"[110/20]", nh:hp[4] }
+    ];
+    const t = rnd(0, 4), o = v => (v + rnd(1, 200)) % 256;
+    const dest = [
+      "192.168." + rnd(0, 255) + "." + rnd(1, 254),
+      "10." + (x === o(x) ? (x + 1) % 256 : o(x)) + "." + rnd(0, 255) + "." + rnd(1, 254),
+      "10." + x + "." + (y === o(y) ? (y + 1) % 256 : o(y)) + "." + rnd(1, 254),
+      "10." + x + "." + y + "." + pick([rnd(1, Math.max(1, m - 1)), rnd(Math.min(254, m + 32), 254)]),
+      "10." + x + "." + y + "." + rnd(m + 1, m + 30)
+    ][t];
+    /* work out the true longest match so the answer can never disagree with the table */
+    const d = parseIp(dest);
+    let best = R[0];
+    R.forEach(r => { const [n, p] = r.net.split("/"); if (((d & maskInt(+p)) >>> 0) === parseIp(n) && +p >= +best.net.split("/")[1]) best = r; });
+    const tbl = "Gateway of last resort is " + hp[0] + " to network 0.0.0.0\n\n" + R.map(r => (r.code + "     ").slice(0, 5) + r.net + " " + r.ad + " via " + r.nh).join("\n");
+    return { q:"R1 must forward a packet to <b>" + dest + "</b>. Which next hop does it use?<pre>" + tbl + "</pre>", input:"ip", ph:"next-hop IP", ans:best.nh, card:"lpm",
+      check: v => parseIp(v) === parseIp(best.nh),
+      why:"<b>Longest prefix match</b>: of the routes containing " + dest + ", the most specific is <code>" + best.net + "</code>, so the next hop is <b>" + best.nh + "</b>. AD and metric only matter between routes to the <i>same</i> prefix." }; },
+  adpick: () => {
+    const S = { "Static":1, "eBGP":20, "EIGRP":90, "OSPF":110, "RIP":120, "iBGP":200 };
+    const ks = shuffle(Object.keys(S)).slice(0, rnd(2, 3)), win = ks.slice().sort((a, b) => S[a] - S[b])[0], pre = "10." + rnd(1, 250) + ".0.0/16";
+    return { q:"R1 learns <code>" + pre + "</code> from <b>" + ks.join("</b>, <b>") + "</b>, all with the same prefix length. Which source goes in the routing table?", input:"text", ph:"protocol", ans:win, card:"admin",
+      check: v => String(v).trim().toLowerCase().replace(/\s*route$/, "") === win.toLowerCase(),
+      why:"Same prefix, so the lowest <b>administrative distance</b> wins: " + ks.map(k => k + " " + S[k]).join(", ") + ". Installed: <b>" + win + "</b>." }; },
+  ospfcost: () => {
+    const ref = pick([100, 100, 1000, 10000]), bw = pick([10, 100, 1000, 10000]), c = Math.max(1, Math.floor(ref / bw));
+    const nm = b => b >= 1000 ? (b / 1000) + " Gbps" : b + " Mbps";
+    return { q:"Reference bandwidth is <b>" + nm(ref) + "</b>" + (ref === 100 ? " (the default)" : " (<code>auto-cost reference-bandwidth " + ref + "</code>)") + ". What OSPF cost does a <b>" + nm(bw) + "</b> interface get?", input:"num", ph:"cost", ans:String(c), card:"ospfbase",
+      check: v => Number(String(v).trim()) === c,
+      why:"Cost = reference ÷ interface bandwidth = " + ref + " ÷ " + bw + (ref / bw < 1 ? " = " + (ref / bw) + ", but the minimum is 1, so <b>1</b>." : " = <b>" + c + "</b>.") + " With the default 100 Mbps reference, every link of 100 Mbps or faster costs 1." }; },
+  fhrpmac: () => {
+    const kind = pick(["HSRPv1", "HSRPv2", "VRRP"]), g = kind === "HSRPv2" ? rnd(0, 4095) : rnd(1, 255), hx = n => n.toString(16);
+    const mac = kind === "HSRPv1" ? "0000.0c07.ac" + hx(g).padStart(2, "0") : kind === "HSRPv2" ? "0000.0c9f.f" + hx(g).padStart(3, "0") : "0000.5e00.01" + hx(g).padStart(2, "0");
+    const base = { HSRPv1:"0000.0c07.acXX (XX = group in hex)", HSRPv2:"0000.0c9f.fXXX (XXX = group in hex)", VRRP:"0000.5e00.01XX (XX = group in hex)" }[kind];
+    return { q:"What virtual MAC address does <b>" + kind + "</b> group <b>" + g + "</b> use?", input:"text", ph:"xxxx.xxxx.xxxx", ans:mac, card:"fhrp",
+      check: v => String(v).toLowerCase().replace(/[^0-9a-f]/g, "") === mac.replace(/\./g, ""),
+      why:kind + " virtual MAC = <code>" + base + "</code>. Group " + g + " = 0x" + hx(g) + " → <b>" + mac + "</b>." }; },
+  wildcard: () => {
+    const p = rnd(8, 30), w = (~maskInt(p)) >>> 0, a = randIp(), net = (ipInt(a) & maskInt(p)) >>> 0;
+    return { q:"Write the ACL <b>wildcard mask</b> that matches all of <code>" + intIp(net) + "/" + p + "</code>.", input:"ip", ph:"0.0.x.x", ans:intIp(w), card:"aclwild",
+      check: v => parseIp(v) === w,
+      why:"Wildcard = 255.255.255.255 − subnet mask: 255.255.255.255 − " + intIp(maskInt(p)) + " = <b>" + intIp(w) + "</b>. A 0 bit means \"must match\", a 1 bit means \"don't care\"." }; },
+  aclhit: () => {
+    const x = rnd(1, 250), y = rnd(0, 250), h = rnd(2, 250), act = () => pick(["permit", "deny"]);
+    const L = [
+      { a:act(), src:"host 10." + x + "." + y + "." + h, net:parseIp("10." + x + "." + y + "." + h), w:0 },
+      { a:act(), src:"10." + x + "." + y + ".0 0.0.0.255", net:parseIp("10." + x + "." + y + ".0"), w:255 },
+      { a:act(), src:"10." + x + ".0.0 0.0.255.255", net:parseIp("10." + x + ".0.0"), w:65535 }
+    ];
+    if (Math.random() < .5) L.push({ a:act(), src:"any", net:0, w:0xFFFFFFFF });
+    const t = rnd(0, 3), yo = (y + rnd(1, 200)) % 256;
+    const srcIp = ["10." + x + "." + y + "." + h, "10." + x + "." + y + "." + ((h + rnd(1, 200)) % 254 + 1), "10." + x + "." + (yo === y ? (y + 1) % 256 : yo) + "." + rnd(1, 254), "172." + rnd(16, 31) + "." + rnd(0, 255) + "." + rnd(1, 254)][t];
+    const s = parseIp(srcIp);
+    let hit = -1;
+    for (let i = 0; i < L.length; i++){ const m = (~L[i].w) >>> 0; if (((s & m) >>> 0) === ((L[i].net & m) >>> 0)){ hit = i; break; } }
+    const res = hit < 0 ? "deny" : L[hit].a;
+    const n = pick([1, 5, 10, 20, 99]);
+    return { q:"This standard ACL is applied inbound. Is a packet from <b>" + srcIp + "</b> permitted or denied?<pre>" + L.map(l => "access-list " + n + " " + (l.a + " ").slice(0, 7) + l.src).join("\n") + "</pre>", input:"text", ph:"permit or deny", ans:res, card:"acl",
+      check: v => { const t = String(v).trim().toLowerCase(); return (t.indexOf("perm") === 0 ? "permit" : t.indexOf("den") === 0 ? "deny" : t) === res; },
+      why: hit < 0 ? "No line matches " + srcIp + ", so the <b>implicit deny</b> at the end drops it." : "ACLs are read top-down and stop at the <b>first match</b>: line " + (hit + 1) + " (<code>" + L[hit].a + " " + L[hit].src + "</code>) matches, so it's <b>" + res + "ed</b>." }; },
+  natterm: () => {
+    const il = "10." + rnd(0, 255) + "." + rnd(0, 255) + "." + rnd(2, 254), ig = "203.0.113." + rnd(2, 254), og = pick(["8.8.8.8", "142.250." + rnd(0, 255) + "." + rnd(1, 254), "93.184.216.34", "1.1.1.1"]);
+    const ip1 = rnd(1024, 65000), ip2 = rnd(1024, 65000), op = pick([443, 80, 53]);
+    const T = { "inside local":il, "inside global":ig, "outside local":og, "outside global":og };
+    const ask = pick(["inside local", "inside global", "outside global"]);
+    const tbl = "Pro  Inside global         Inside local          Outside local      Outside global\n" + (op === 53 ? "udp" : "tcp") + "  " + (ig + ":" + ip1).padEnd(22) + (il + ":" + ip2).padEnd(22) + (og + ":" + op).padEnd(19) + og + ":" + op;
+    return { q:"From this PAT translation, what is the <b>" + ask + "</b> address (no port)?<pre>" + tbl + "</pre>", input:"ip", ph:"IP address", ans:T[ask], card:"natterms",
+      check: v => parseIp(String(v).split(":")[0]) === parseIp(T[ask]),
+      why:"Inside local = the private host (" + il + "). Inside global = the public address it's translated to (" + ig + "). Outside global = the real internet host (" + og + "). Outside local is normally the same as outside global." }; },
+  logsev: () => { const l = pick(LOGS), nm = SEV[l[1]];
+    return { q:"What is the <b>severity name</b> of this message?<pre>" + logLine(l) + "</pre>", input:"text", ph:"e.g. warnings", ans:nm + " (" + l[1] + ")", card:"syslog",
+      check: v => { const t = String(v).trim().toLowerCase().replace(/[^a-z]/g, ""); return t.length >= 4 && t.slice(0, 4) === nm.slice(0, 4); },
+      why:"Read the number in <code>%FACILITY-<b>" + l[1] + "</b>-MNEMONIC</code>: " + l[1] + " = <b>" + nm + "</b>. 0 emergencies, 1 alerts, 2 critical, 3 errors, 4 warnings, 5 notifications, 6 informational, 7 debugging." }; },
+  logtrap: () => { const l = pick(LOGS), t = rnd(2, 6), sent = l[1] <= t;
+    return { q:"R1 has <code>logging host 10.1.1.9</code> and <code>logging trap " + SEV[t] + "</code>. Will this message reach the syslog server?<pre>" + logLine(l) + "</pre>", input:"text", ph:"yes or no", ans:sent ? "yes" : "no", card:"syslog",
+      check: v => { const x = String(v).trim().toLowerCase(); return (x.indexOf("y") === 0 ? "yes" : x.indexOf("n") === 0 ? "no" : x) === (sent ? "yes" : "no"); },
+      why:"<code>logging trap " + SEV[t] + "</code> sends level " + t + " <b>and everything more severe</b> (0–" + t + "). This message is level " + l[1] + " (" + SEV[l[1]] + "), so it " + (sent ? "<b>is sent</b>." : "<b>is not sent</b>.") }; },
   snr: () => { const s = -rnd(45, 75), n = -rnd(85, 98), r = s - n;
     return { q:"A client sees the AP at <b>" + s + " dBm</b> with a noise floor of <b>" + n + " dBm</b>. What is the SNR in dB?", input:"num", ph:"dB", ans:r + " dB", card:"rfmath",
       check: v => parseFloat(String(v).replace(/[^\d.\-]/g, "")) === r,
@@ -797,7 +923,7 @@ function showQ(){
 }
 
 function rChoice(q, el){
-  const multi = q.type === "multi", order = shuffle(q.opts.map((_, i) => i)), sel = new Set();
+  const multi = q.type === "multi", order = q.fixed ? q.opts.map((_, i) => i) : shuffle(q.opts.map((_, i) => i)), sel = new Set();
   el.innerHTML = (multi ? '<div class="hint">Choose ' + q.ans.length + "</div>" : "") +
     order.map((oi, k) => '<button class="opt" data-i="' + oi + '"><span class="ol">' + "ABCDEFG"[k] + "</span><span>" + q.opts[oi] + "</span></button>").join("");
   const btns = [...el.querySelectorAll(".opt")];
@@ -928,11 +1054,13 @@ function doCheck(){
   /* feedback */
   const fb = $("fb");
   fb.className = "fb " + (res.ok ? "good" : "badf");
-  $("fbh").innerHTML = res.ok ? pick(["Correct!", "Nice!", "Spot on.", "Nailed it.", "Clean."]) + ' <span class="tag xp">+' + gain + " XP</span>" : "Not quite";
+  $("fbh").innerHTML = (res.ok ? (q.trick ? pick(["Didn't fall for it!", "Trap avoided.", "Sharp eyes."]) : pick(["Correct!", "Nice!", "Spot on.", "Nailed it.", "Clean."])) + ' <span class="tag xp">+' + gain + " XP</span>" : (q.trick ? "Caught by the trap" : "Not quite")) +
+    (q.trick ? ' <span class="tag warn">Trick question</span>' : "");
   let t = "";
   if (!res.ok) t += '<div class="ca">Correct answer:<br><b>' + res.correct + "</b></div>";
   res.extra.forEach(x => t += "<p>" + x + "</p>");
   if (q.why) t += "<p>" + q.why + "</p>";
+  if (q.trap) t += '<p class="trapline"><b>The trap:</b> ' + q.trap + "</p>";
   if (!res.ok){
     const nx = LS.items[LS.i + 1];
     if (nx && nx.kind === "SIMILAR" && nx.root === (it.root || it)) t += '<p style="color:var(--xp)">A similar question is next.</p>';
@@ -1104,7 +1232,8 @@ function renderLearn(){
     }
     h += "</div>";
   });
-  h += '<div class="muted" style="text-align:center;margin-top:22px">Send me your study material and I\'ll turn it into new skills for the dashed topics.</div>';
+  const pending = C.units.some(u => u.planned && u.planned.length);
+  h += '<div class="muted" style="text-align:center;margin-top:22px">' + (pending ? "Send me your study material and I'll turn it into new skills for the dashed topics." : "All " + C.objectives.length + " exam objectives covered · " + QS.length + " questions") + "</div>";
   $("pg-learn").innerHTML = h;
 }
 function openSkill(id){
@@ -1136,12 +1265,22 @@ function renderPractice(){
   h += row(mis > 0, "var(--bad-soft);color:var(--bad)", "✕", "Fix my mistakes", mis ? "Questions you got wrong last time" : "No outstanding mistakes", mis || "", "practice('mis')");
   h += row(!!w, "var(--acc-soft);color:var(--acc)", "◎", "Weakest topic", w ? (w.o === "F" ? "Foundations" : w.o + " " + OBJMAP[w.o].t) + " · " + Math.round(w.m * 100) + "%" : "Unlock a skill first", "", "practice('weak')");
   h += row(fcUnlocked().length > 0, "rgba(155,135,255,.15);color:var(--xp)", "▤", "Flashcards", fc ? fc + " cards due" : "Quick recall, any time", fc || "", "startFlash()");
+  const tq = unlockedQs().filter(q => q.trick).length;
+  h += row(tq > 0, "rgba(255,181,71,.15);color:var(--warn)", "?!", "Trick question gauntlet", tq ? "Questions worded to catch you out" : "Unlock skills to find trick questions", tq || "", "practice('trick')");
   h += '<div class="hd" style="margin-top:20px">Drills</div>';
   const subOpen = skillState("s-subnet") !== "lock", v6Open = skillState("s-ipv6") !== "lock";
   h += row(subOpen, "var(--ok-soft);color:var(--ok)", "/24", "Subnet sprint", subOpen ? "10 generated subnetting problems" : "Unlocks with Subnetting Drills", "", "practice('subnet')");
   h += row(v6Open, "var(--ok-soft);color:var(--ok)", "v6", "IPv6 drill", v6Open ? "Compression, EUI-64 and prefix sizing, generated" : "Unlocks with IPv6 Addressing", "", "practice('v6')");
   const rfOpen = SKMAP["s-rf"] && skillState("s-rf") !== "lock";
   h += row(rfOpen, "var(--ok-soft);color:var(--ok)", "dB", "RF math drill", rfOpen ? "dBm, milliwatts and SNR, generated" : "Unlocks with Wireless RF", "", "practice('rf')");
+  const stpOpen = SKMAP["s-stp"] && skillState("s-stp") !== "lock";
+  h += row(stpOpen, "var(--ok-soft);color:var(--ok)", "STP", "Spanning-tree drill", stpOpen ? "Root election, bridge priority and path cost, generated" : "Unlocks with Rapid PVST+", "", "practice('stp')");
+  const rtOpen = SKMAP["s-rtable"] && skillState("s-rtable") !== "lock";
+  h += row(rtOpen, "var(--ok-soft);color:var(--ok)", "RIB", "Routing drill", rtOpen ? "Longest match, AD, OSPF cost and FHRP MACs, generated" : "Unlocks with Reading the Routing Table", "", "practice('rt')");
+  const aclOpen = SKMAP["s-acl"] && skillState("s-acl") !== "lock";
+  h += row(aclOpen, "var(--ok-soft);color:var(--ok)", "ACL", "ACL and NAT drill", aclOpen ? "Wildcards, first-match ACL logic and NAT terms, generated" : "Unlocks with IPv4 ACLs", "", "practice('acl')");
+  const logOpen = SKMAP["s-syslog"] && skillState("s-syslog") !== "lock";
+  h += row(logOpen, "var(--ok-soft);color:var(--ok)", "LOG", "Syslog drill", logOpen ? "Severity levels and logging trap thresholds, generated" : "Unlocks with Syslog", "", "practice('log')");
   h += '<div class="hd" style="margin-top:20px">Concept library</div><div class="card" style="padding:6px 12px">';
   Object.keys(C.cards).forEach(k => { const c = C.cards[k]; h += '<div class="ob" onclick="openCard(\'' + k + '\')"><b>' + (c.obj === "F" ? "F" : c.obj) + '</b><span class="on">' + c.t + '</span><span style="color:var(--fade)">›</span></div>'; });
   h += "</div>";
@@ -1153,6 +1292,14 @@ function practice(kind){
   else if (kind === "weak"){ const w = weakestObj(); if (w) startLesson(objItems(w.o, 10), { title:"Weakest topic · " + w.o }); }
   else if (kind === "subnet"){ const k = ["net","bcast","first","last","hosts","mask","fit"]; startLesson(Array.from({ length:10 }, (_, i) => makeGen(k[(i + rnd(0, 6)) % 7])), { title:"Subnet sprint" }); }
   else if (kind === "v6") startLesson(Array.from({ length:9 }, (_, i) => makeGen(["v6short", "eui64", "v6count"][i % 3])), { title:"IPv6 drill" });
+  else if (kind === "trick"){
+    const tq = unlockedQs().filter(q => q.trick).sort((a, b) => qStrength(db.q[a.id]) - qStrength(db.q[b.id]));
+    startLesson(shuffle(tq.slice(0, 12)), { title:"Trick question gauntlet" });
+  }
+  else if (kind === "log") startLesson(Array.from({ length:10 }, (_, i) => makeGen(i % 2 ? "logtrap" : "logsev")), { title:"Syslog drill" });
+  else if (kind === "acl") startLesson(Array.from({ length:10 }, (_, i) => makeGen(["aclhit", "wildcard", "aclhit", "natterm"][i % 4])), { title:"ACL and NAT drill" });
+  else if (kind === "rt") startLesson(Array.from({ length:10 }, (_, i) => makeGen(["lpm", "adpick", "lpm", "ospfcost", "fhrpmac"][i % 5])), { title:"Routing drill" });
+  else if (kind === "stp") startLesson(Array.from({ length:9 }, (_, i) => makeGen(["rootsw", "bid", "stpcost"][i % 3])), { title:"Spanning-tree drill" });
   else if (kind === "rf") startLesson(Array.from({ length:8 }, (_, i) => makeGen(i % 2 ? "snr" : "dbm")), { title:"RF math drill" });
 }
 function practiceObj(o){ const items = objItems(o, 10); if (!items.length){ toast("No unlocked questions for " + o + " yet."); return; } startLesson(items, { title:"Practice · " + o }); }
@@ -1168,7 +1315,9 @@ function renderRank(){
   h += '<div class="verdict">' + verdict(R.p) + "</div></div>";
 
   h += '<div class="card"><div class="hd">Content coverage <span>' + R.covered + " of " + C.objectives.length + " objectives</span></div>" +
-    '<div class="muted">The app only holds questions for ' + R.covered + " objectives so far, which caps your readiness at <b style=\"color:var(--txt)\">" + Math.round(R.maxR * 100) + "%</b> (" + rankOf(R.maxR).name + "). Send me material for the other topics to raise the ceiling.</div></div>";
+    (R.covered >= C.objectives.length
+      ? '<div class="muted">Every objective in the ' + esc(C.exam) + ' blueprint has questions. Your rank can reach <b style="color:var(--txt)">Supersonic Legend</b>, and Grand Champion (80%) is the exam-ready line.</div></div>'
+      : '<div class="muted">The app only holds questions for ' + R.covered + " objectives so far, which caps your readiness at <b style=\"color:var(--txt)\">" + Math.round(R.maxR * 100) + "%</b> (" + rankOf(R.maxR).name + "). Send me material for the other topics to raise the ceiling.</div></div>");
 
   h += '<div class="card"><div class="hd">Blueprint breakdown <span>tap a domain</span></div>';
   R.doms.forEach((x, i) => {
