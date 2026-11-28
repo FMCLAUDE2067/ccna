@@ -1,4 +1,4 @@
-// Sends CCNA Ranked notifications. Run hourly by .github/workflows/reminder.yml.
+// Sends CCNA Prep notifications. Run hourly by .github/workflows/reminder.yml.
 //  1. Study reminder: once a day at your chosen hour, only if you haven't studied yet.
 //  2. Term of the day: every 5 hours from your chosen start time until 10 pm. The same term
 //     is sent all day: the first send teaches it, the later ones check you remember it.
@@ -54,7 +54,7 @@ if (TEST === "study" || (!TEST && p.on && hour === Number(p.hour) && dayXP(today
   for (;;) { d.setUTCDate(d.getUTCDate() - 1); if (dayXP(d.toISOString().slice(0, 10)) > 0) streak++; else break; }
   const goal = (db.settings && db.settings.goal) || 50;
   const body = streak > 0 ? `🔥 ${streak}-day streak on the line. One lesson keeps it alive.` : `${goal} XP today gets you closer to Grand Champion. One lesson is all it takes.`;
-  if (!(await sendAll({ title: TEST ? "CCNA Ranked · test" : "CCNA Ranked", body, url: site, tag: "ccna-daily" }))) anyFailed = true;
+  if (!(await sendAll({ title: TEST ? "CCNA Prep · test" : "CCNA Prep", body, url: site, tag: "ccna-daily" }))) anyFailed = true;
 } else console.log("Study reminder: nothing to send this hour.");
 
 /* ---------- 2. term of the day ---------- */
