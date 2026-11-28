@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>CCNA Ranked</title>
+<title>CCNA Prep</title>
 <meta name="theme-color" content="#0B0D12">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="CCNA Ranked">
+<meta name="apple-mobile-web-app-title" content="CCNA Prep">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -353,7 +353,7 @@ ol.steps li{margin-bottom:4px}
   <div id="boot"><div id="bootlog"></div><div id="bhint">TAP TO SKIP</div></div>
 
   <div id="top">
-    <div class="brand"><span id="dot" class="off"></span>CCNA RANKED <small id="dotTxt">LOCAL</small></div>
+    <div class="brand"><span id="dot" class="off"></span>CCNA PREP <small id="dotTxt">LOCAL</small></div>
     <div class="stats">
       <div class="chip fl" id="chStreak"></div>
       <div class="chip lv" id="chLevel"></div>
@@ -415,7 +415,7 @@ ol.steps li{margin-bottom:4px}
 <script src="terms.js?v=1.0.0"></script>
 <script>
 'use strict';
-const VERSION = "1.9.0";
+const VERSION = "1.9.1";
 const C = window.CCNA;
 const $ = id => document.getElementById(id);
 const KEY = "ccnaRanked.db", CKEY = "ccnaRanked.cfg", GFILE = "ccna-progress.json", API = "https://api.github.com";
@@ -1717,7 +1717,7 @@ function renderSet(){
   h += '<div class="card"><div class="hd">Backup</div><div class="g2"><button class="btn sm ghost" onclick="exportFile()">Export file</button><button class="btn sm ghost" onclick="$(\'impf\').click()">Import file</button></div><input type="file" id="impf" accept="application/json" style="display:none" onchange="importFile(this)">' +
     '<button class="btn sm ghost full" style="margin-top:8px;color:var(--bad)" onclick="resetAll()">Reset all progress</button></div>';
 
-  h += '<div class="muted" style="text-align:center;margin:10px 0">CCNA Ranked v' + VERSION + " · content v" + esc(C.version) + " · " + esc(C.exam) + "<br>" + QS.length + " questions · " + Object.keys(C.cards).length + " concept cards · " + C.flash.length + " flashcards · device " + cfg.dev + "</div>";
+  h += '<div class="muted" style="text-align:center;margin:10px 0">CCNA Prep v' + VERSION + " · content v" + esc(C.version) + " · " + esc(C.exam) + "<br>" + QS.length + " questions · " + Object.keys(C.cards).length + " concept cards · " + C.flash.length + " flashcards · device " + cfg.dev + "</div>";
   $("pg-set").innerHTML = h;
 }
 function setGoal(g){ db.settings.goal = g; db.settings.ts = Date.now(); save(); renderAll(); }
@@ -1743,7 +1743,7 @@ function download(name, text, type){
   a.download = name; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
-function exportFile(){ download("ccna-ranked-" + ymd() + ".json", JSON.stringify(payload(), null, 1), "application/json"); }
+function exportFile(){ download("ccna-prep-" + ymd() + ".json", JSON.stringify(payload(), null, 1), "application/json"); }
 function importFile(inp){
   const f = inp.files && inp.files[0]; if (!f) return;
   f.text().then(t => { merge(JSON.parse(t)); save(); renderAll(); toast("Imported and merged"); }).catch(e => toast("Import failed: " + e.message));
@@ -1761,8 +1761,8 @@ function resetAll(){
 function icsReminder(){
   const hh = db.push.hour || 19, d = new Date(), st = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "T" + pad(hh) + "0000";
   const now = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
-  const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//CCNA Ranked//EN","BEGIN:VEVENT","UID:ccna-ranked-daily-" + cfg.dev,"DTSTAMP:" + now,"DTSTART:" + st,"DURATION:PT15M","RRULE:FREQ=DAILY",
-    "SUMMARY:CCNA Ranked · keep your streak","DESCRIPTION:One lesson keeps the streak alive. " + location.href.split("#")[0],"BEGIN:VALARM","TRIGGER:PT0M","ACTION:DISPLAY","DESCRIPTION:CCNA study time","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+  const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//CCNA Prep//EN","BEGIN:VEVENT","UID:ccna-ranked-daily-" + cfg.dev,"DTSTAMP:" + now,"DTSTART:" + st,"DURATION:PT15M","RRULE:FREQ=DAILY",
+    "SUMMARY:CCNA Prep · keep your streak","DESCRIPTION:One lesson keeps the streak alive. " + location.href.split("#")[0],"BEGIN:VALARM","TRIGGER:PT0M","ACTION:DISPLAY","DESCRIPTION:CCNA study time","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
   download("ccna-reminder.ics", ics, "text/calendar");
 }
 
@@ -1855,7 +1855,7 @@ function createGist(){
   if (!cfg.token){ setSyncMsg("Paste your token first.", true); return; }
   setSyncMsg("Creating…");
   const files = {}; files[GFILE] = { content: JSON.stringify(payload()) };
-  gh("/gists", { method:"POST", body: JSON.stringify({ description:"CCNA Ranked progress", public:false, files }) }).then(g => {
+  gh("/gists", { method:"POST", body: JSON.stringify({ description:"CCNA Prep progress", public:false, files }) }).then(g => {
     cfg.gist = g.id; cfg.err = ""; cfg.last = Date.now(); saveCfg(); renderSet(); refreshStatus();
     setSyncMsg("Created. Gist ID: " + g.id + ". Paste it into your other devices.");
   }).catch(e => { cfg.gist = ""; saveCfg(); setSyncMsg(e.message, true); });
@@ -1903,7 +1903,7 @@ async function ensurePush(msg){
     msg(isIOS && !standalone ? "On iPhone: Share → Add to Home Screen, open the app from that icon, then try again (iOS 16.4 or later)." : "This browser doesn't support push notifications.", true); return false;
   }
   const perm = await Notification.requestPermission();
-  if (perm !== "granted"){ msg("Notifications were blocked. Allow them in Settings → Notifications → CCNA Ranked.", true); return false; }
+  if (perm !== "granted"){ msg("Notifications were blocked. Allow them in Settings → Notifications → CCNA Prep.", true); return false; }
   try {
     const reg = await navigator.serviceWorker.register("sw.js"); await navigator.serviceWorker.ready;
     if (!db.push.publicKey){
@@ -1928,7 +1928,7 @@ async function pushTest(){
     if (!("serviceWorker" in navigator) || !("Notification" in window)) throw new Error(isIOS && !standalone ? "open the app from your Home Screen icon first" : "not supported in this browser");
     if (Notification.permission !== "granted" && await Notification.requestPermission() !== "granted") throw new Error("permission not granted");
     const reg = await navigator.serviceWorker.register("sw.js"); await navigator.serviceWorker.ready;
-    await reg.showNotification("CCNA Ranked", { body:"Notifications work on this device. 🔥 " + streak() + " day streak.", icon:"icon-192.png" });
+    await reg.showNotification("CCNA Prep", { body:"Notifications work on this device. 🔥 " + streak() + " day streak.", icon:"icon-192.png" });
     pushMsg("Test sent.");
   } catch(e){ pushMsg("Test failed: " + e.message, true); }
 }
@@ -1938,7 +1938,7 @@ function boot(){
   const R = readiness(), rk = rankOf(R.p);
   const lines = [
     "System Bootstrap, Version 2.0, RELEASE SOFTWARE",
-    "Copyright (c) 2026 CCNA Ranked",
+    "Copyright (c) 2026 CCNA Prep",
     "",
     "Loading curriculum: " + C.skills.length + " skills, " + QS.length + " questions ... <b>[OK]</b>",
     "Blueprint " + esc(C.exam) + ": " + C.objectives.length + " objectives ... <b>[OK]</b>",

@@ -1,4 +1,4 @@
-/* CCNA Ranked service worker: only handles notifications (study reminder and term of the day).
+/* CCNA Prep service worker: only handles notifications (study reminder and term of the day).
    The app is always online, so nothing is cached here. */
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
@@ -6,7 +6,7 @@ self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("push", e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data ? e.data.text() : "" }; }
-  e.waitUntil(self.registration.showNotification(d.title || "CCNA Ranked", {
+  e.waitUntil(self.registration.showNotification(d.title || "CCNA Prep", {
     body: d.body || "Time for a quick lesson.",
     icon: "icon-192.png",
     badge: "icon-192.png",
