@@ -1,16 +1,20 @@
 name: Daily study reminder
 
-# Runs every hour. The script only sends a notification during the hour you picked
-# in the app (in your own time zone) and only if you haven't earned any XP yet that day.
+# Runs every hour. The script decides what (if anything) to send this hour, in your own time zone:
+#  - the study reminder, at your chosen hour, only if you haven't studied yet that day
+#  - the term of the day, every 5 hours from your chosen start time until 10 pm
 on:
   schedule:
     - cron: "5 * * * *"
   workflow_dispatch:
     inputs:
-      force:
-        description: "Send a test notification right now"
-        type: boolean
-        default: true
+      test:
+        description: "Send a test notification now"
+        type: choice
+        options:
+          - study
+          - term
+        default: study
 
 permissions:
   contents: read
@@ -27,11 +31,11 @@ jobs:
       - name: Install web-push
         working-directory: reminder
         run: npm install --no-save --no-audit --no-fund web-push@3.6.7
-      - name: Send reminder
+      - name: Send notifications
         working-directory: reminder
         run: node send.mjs
         env:
           GIST_ID: ${{ secrets.GIST_ID }}
           GIST_TOKEN: ${{ secrets.GIST_TOKEN }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
-          FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force }}
+          TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.test || '' }}
