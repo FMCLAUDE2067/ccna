@@ -383,10 +383,10 @@ ol.steps li{margin-bottom:4px}
   <div id="toast"></div>
 </div>
 
-<script src="content.js?v=1.0.0"></script>
+<script src="content.js?v=1.2.0"></script>
 <script>
 'use strict';
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 const C = window.CCNA;
 const $ = id => document.getElementById(id);
 const KEY = "ccnaRanked.db", CKEY = "ccnaRanked.cfg", GFILE = "ccna-progress.json", API = "https://api.github.com";
@@ -448,7 +448,7 @@ function streak(){
 }
 
 /* ======================= mastery and readiness ======================= */
-const GEN_OBJ = { net:"1.3", bcast:"1.3", first:"1.3", last:"1.3", hosts:"1.3", mask:"1.3", fit:"1.3", v6short:"1.4", eui64:"1.4" };
+const GEN_OBJ = { net:"1.3", bcast:"1.3", first:"1.3", last:"1.3", hosts:"1.3", mask:"1.3", fit:"1.3", v6short:"1.4", eui64:"1.4", v6count:"1.4", dbm:"1.5", snr:"1.5" };
 const OBJ_ITEMS = {};
 C.objectives.concat([{id:"F"}]).forEach(o => OBJ_ITEMS[o.id] = []);
 QS.forEach(q => (OBJ_ITEMS[q.obj] = OBJ_ITEMS[q.obj] || []).push(q.id));
@@ -657,7 +657,25 @@ const GEN = {
     const all = pre.concat(iid), ans = v6str(all);
     return { q:"The interface MAC is <code>" + cmac + "</code>. With <code>ipv6 address " + v6str(pre.concat([0,0,0,0])) + "/64 eui-64</code>, what is the full IPv6 address?", input:"text", ph:"2001:db8:…", ans, card:"eui64",
       check: v => { const pv = v6parse(v); return !!pv && pv.join() === all.join(); },
-      why:"1. Split the MAC: <code>" + hx(mac[0]) + hx(mac[1]) + hx(mac[2]) + "</code> | <code>" + hx(mac[3]) + hx(mac[4]) + hx(mac[5]) + "</code><br>2. Insert <code>fffe</code> in the middle<br>3. Flip the 7th bit of the first byte: " + hx(mac[0]) + " → <b>" + hx(b0) + "</b><br>Interface ID <code>" + iid.map(x => x.toString(16)).join(":") + "</code>. Add the prefix and you get <code>" + ans + "</code>." }; }
+      why:"1. Split the MAC: <code>" + hx(mac[0]) + hx(mac[1]) + hx(mac[2]) + "</code> | <code>" + hx(mac[3]) + hx(mac[4]) + hx(mac[5]) + "</code><br>2. Insert <code>fffe</code> in the middle<br>3. Flip the 7th bit of the first byte: " + hx(mac[0]) + " → <b>" + hx(b0) + "</b><br>Interface ID <code>" + iid.map(x => x.toString(16)).join(":") + "</code>. Add the prefix and you get <code>" + ans + "</code>." }; },
+  v6count: () => { const p = pick([40, 44, 48, 52, 56, 60]), n = Math.pow(2, 64 - p);
+    return { q:"Your site is allocated a <code>/" + p + "</code>. How many <b>/64</b> subnets can you create from it?", input:"num", ph:"number", ans:n.toLocaleString("en-AU"), card:"v6dhcp",
+      check: v => Number(String(v).replace(/[,\s]/g, "")) === n,
+      why:"64 − " + p + " = " + (64 - p) + " subnet bits, and 2<sup>" + (64 - p) + "</sup> = <b>" + n.toLocaleString("en-AU") + "</b> /64s. Every extra 4 bits (one hex digit) multiplies it by 16." }; },
+  dbm: () => {
+    const T = [[1,0],[2,3],[4,6],[5,7],[10,10],[20,13],[25,14],[40,16],[50,17],[100,20],[200,23],[250,24],[400,26],[500,27],[1000,30]], [mw, db] = pick(T);
+    const tens = Math.floor(Math.log10(mw) + 1e-9), base = Math.pow(10, tens), rem = +(mw / base).toFixed(2), rdb = { 1:0, 2:3, 4:6, 5:7, 2.5:4 }[rem];
+    const steps = mw + " mW = " + base + " mW × " + rem + " → " + (tens * 10) + " dBm " + (rdb ? "+ " + rdb + " dB " : "") + "= <b>" + db + " dBm</b>";
+    const why = "<p>0 dBm = 1 mW. Every <b>+10 dB</b> is ×10, every <b>+3 dB</b> is ×2, and ×5 is +7 dB (×10 then ÷2).</p><p>" + steps + "</p>";
+    const num = v => parseFloat(String(v).replace(/[^\d.\-]/g, ""));
+    return Math.random() < .5
+      ? { q:"Convert <b>" + mw + " mW</b> to dBm.", input:"num", ph:"dBm", ans:db + " dBm", card:"rfmath", check: v => num(v) === db, why }
+      : { q:"Convert <b>" + db + " dBm</b> to milliwatts.", input:"num", ph:"mW", ans:mw + " mW", card:"rfmath", check: v => num(v) === mw, why };
+  },
+  snr: () => { const s = -rnd(45, 75), n = -rnd(85, 98), r = s - n;
+    return { q:"A client sees the AP at <b>" + s + " dBm</b> with a noise floor of <b>" + n + " dBm</b>. What is the SNR in dB?", input:"num", ph:"dB", ans:r + " dB", card:"rfmath",
+      check: v => parseFloat(String(v).replace(/[^\d.\-]/g, "")) === r,
+      why:"SNR = signal − noise = " + s + " − (" + n + ") = <b>" + r + " dB</b>. Around 20 dB or more is fine for data. Voice wants 25 dB or more." }; }
 };
 function v6parse(s){
   s = String(s).trim().toLowerCase();
@@ -847,13 +865,16 @@ function rMatch(q, el){
   } };
 }
 function rCli(q, el){
-  el.innerHTML = '<div class="term" id="term"><span class="pr">' + esc(q.prompt || "R1#") + '</span><input id="cliIn" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="done"></div><div class="hint" style="margin-top:10px">IOS abbreviations work, e.g. <code>sh int</code> or <code>no shut</code>.</div>';
+  const osName = { win:"Windows", mac:"macOS", linux:"Linux" }[q.os];
+  el.innerHTML = '<div class="term" id="term"><span class="pr">' + esc(q.prompt || "R1#") + '</span><input id="cliIn" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="done"></div><div class="hint" style="margin-top:10px">' +
+    (osName ? osName + " command. Type it in full, since abbreviations don't work here." : "IOS abbreviations work, e.g. <code>sh int</code> or <code>no shut</code>.") + "</div>";
   const inp = $("cliIn");
   inp.oninput = () => setReady(inp.value.trim().length > 0);
   inp.onkeydown = e => { if (e.key === "Enter" && inp.value.trim()) { e.preventDefault(); doCheck(); } };
   setTimeout(() => inp.focus(), 60);
   return { check(){
-    const ok = q.ans.some(a => cliMatch(inp.value, a));
+    const norm = s => s.trim().toLowerCase().replace(/\s+/g, " ");
+    const ok = q.os ? q.ans.some(a => norm(a) === norm(inp.value)) : q.ans.some(a => cliMatch(inp.value, a));
     inp.blur(); inp.readOnly = true; $("term").classList.add(ok ? "right" : "wrong");
     return { ok, correct: "<code>" + esc(q.ans[0]) + "</code>", extra: [] };
   } };
@@ -868,7 +889,7 @@ function rTap(q, el){
   }));
   return { check(){
     gs.forEach(x => { x.classList.remove("sel"); if (x.dataset.id === q.ans) x.classList.add("right"); else if (x.dataset.id === sel) x.classList.add("wrong"); });
-    const t = q.diagram.links.concat(q.diagram.nodes).find(x => x.id === q.ans);
+    const t = (q.diagram.links || []).concat(q.diagram.nodes).find(x => x.id === q.ans);
     return { ok: sel === q.ans, correct: esc(t ? (t.label || t.id) : q.ans), extra: [] };
   } };
 }
@@ -1118,7 +1139,9 @@ function renderPractice(){
   h += '<div class="hd" style="margin-top:20px">Drills</div>';
   const subOpen = skillState("s-subnet") !== "lock", v6Open = skillState("s-ipv6") !== "lock";
   h += row(subOpen, "var(--ok-soft);color:var(--ok)", "/24", "Subnet sprint", subOpen ? "10 generated subnetting problems" : "Unlocks with Subnetting Drills", "", "practice('subnet')");
-  h += row(v6Open, "var(--ok-soft);color:var(--ok)", "v6", "IPv6 drill", v6Open ? "Compression and EUI-64, generated" : "Unlocks with IPv6 Addressing", "", "practice('v6')");
+  h += row(v6Open, "var(--ok-soft);color:var(--ok)", "v6", "IPv6 drill", v6Open ? "Compression, EUI-64 and prefix sizing, generated" : "Unlocks with IPv6 Addressing", "", "practice('v6')");
+  const rfOpen = SKMAP["s-rf"] && skillState("s-rf") !== "lock";
+  h += row(rfOpen, "var(--ok-soft);color:var(--ok)", "dB", "RF math drill", rfOpen ? "dBm, milliwatts and SNR, generated" : "Unlocks with Wireless RF", "", "practice('rf')");
   h += '<div class="hd" style="margin-top:20px">Concept library</div><div class="card" style="padding:6px 12px">';
   Object.keys(C.cards).forEach(k => { const c = C.cards[k]; h += '<div class="ob" onclick="openCard(\'' + k + '\')"><b>' + (c.obj === "F" ? "F" : c.obj) + '</b><span class="on">' + c.t + '</span><span style="color:var(--fade)">›</span></div>'; });
   h += "</div>";
@@ -1129,7 +1152,8 @@ function practice(kind){
   else if (kind === "mis") startLesson(shuffle(mistakeItems()).slice(0, 10), { title:"Fix my mistakes" });
   else if (kind === "weak"){ const w = weakestObj(); if (w) startLesson(objItems(w.o, 10), { title:"Weakest topic · " + w.o }); }
   else if (kind === "subnet"){ const k = ["net","bcast","first","last","hosts","mask","fit"]; startLesson(Array.from({ length:10 }, (_, i) => makeGen(k[(i + rnd(0, 6)) % 7])), { title:"Subnet sprint" }); }
-  else if (kind === "v6") startLesson(Array.from({ length:8 }, (_, i) => makeGen(i % 2 ? "v6short" : "eui64")), { title:"IPv6 drill" });
+  else if (kind === "v6") startLesson(Array.from({ length:9 }, (_, i) => makeGen(["v6short", "eui64", "v6count"][i % 3])), { title:"IPv6 drill" });
+  else if (kind === "rf") startLesson(Array.from({ length:8 }, (_, i) => makeGen(i % 2 ? "snr" : "dbm")), { title:"RF math drill" });
 }
 function practiceObj(o){ const items = objItems(o, 10); if (!items.length){ toast("No unlocked questions for " + o + " yet."); return; } startLesson(items, { title:"Practice · " + o }); }
 
