@@ -286,6 +286,18 @@ label.fl{display:block;font-size:10.5px;letter-spacing:.12em;color:var(--dim);ma
 .rk-move .ar{color:var(--fade);font-size:20px}
 .rk-move .rn{font-size:12px;font-weight:600;margin-top:4px}
 .burst{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.bdg{overflow:visible;vertical-align:middle}
+.bdg.t5{filter:drop-shadow(0 0 5px rgba(166,107,255,.55))}
+.bdg.t6{filter:drop-shadow(0 0 7px rgba(255,77,109,.6))}
+.bdg.t7{animation:sslglow 3s ease-in-out infinite}
+@keyframes sslglow{0%,100%{filter:drop-shadow(0 0 6px rgba(160,220,255,.7))}50%{filter:drop-shadow(0 0 14px rgba(226,194,255,.95))}}
+.flip{perspective:700px;display:inline-block}
+.flip .fi{position:relative;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,1.4,.5,1)}
+.flip .fi.go{transform:rotateY(180deg)}
+.flip .ff{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip .ff.bk{position:absolute;inset:0;transform:rotateY(180deg)}
+.rkup{font-family:var(--num);font-weight:700;color:var(--acc);letter-spacing:.14em;font-size:12px;margin-top:6px;opacity:0;transition:opacity .4s .9s}
+.rkup.on{opacity:1}
 @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 
 /* modal */
@@ -374,7 +386,7 @@ ol.steps li{margin-bottom:4px}
 <script src="content.js?v=1.0.0"></script>
 <script>
 'use strict';
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const C = window.CCNA;
 const $ = id => document.getElementById(id);
 const KEY = "ccnaRanked.db", CKEY = "ccnaRanked.cfg", GFILE = "ccna-progress.json", API = "https://api.github.com";
@@ -496,22 +508,63 @@ function rankOf(p){
   return { tier, sub, div, step, frac, name, full: name + " · Div " + div };
 }
 function stepToP(step){ return step < 72 ? step / 72 * .8 : .8 + (step - 72) / 12 * .15; }
+/* Original badge artwork: each tier has its own silhouette, finish builds up as you climb,
+   the double chevron is the app mark, and gem pips show the I / II / III step. */
 let gradN = 0;
+const B_BODY = {
+  shield: "M32 4L58 13V36C58 52 46 62 32 68 18 62 6 52 6 36V13Z",
+  crest:  "M7 15L19 10 32 3 45 10 57 15V36C57 52 45 62 32 68 19 62 7 52 7 36Z",
+  gem:    "M32 3L51 12 60 30 51 55 32 69 13 55 4 30 13 12Z",
+  crowned:"M32 16L55 22V41C55 55 45 63 32 69 19 63 9 55 9 41V22Z"
+};
+function starPath(cx, cy, ro, ri, n){
+  let d = "";
+  for (let i = 0; i < n * 2; i++){ const r = i % 2 ? ri : ro, a = Math.PI * i / n - Math.PI / 2; d += (i ? "L" : "M") + (cx + r * Math.cos(a)).toFixed(1) + " " + (cy + r * Math.sin(a)).toFixed(1); }
+  return d + "Z";
+}
+const B_TIER = [
+  { body:"shield",  cy:34, sheen:.12 },                                   /* Bronze: plain matte shield */
+  { body:"shield",  cy:34, sheen:.3,  bevel:true },                       /* Silver: bevelled rim */
+  { body:"crest",   cy:35, sheen:.42, bevel:true, studs:true },           /* Gold: three-point crest */
+  { body:"shield",  cy:34, sheen:.45, bevel:true, fins:true },            /* Platinum: side fins */
+  { body:"gem",     cy:34, sheen:.38, facets:true },                      /* Diamond: cut crystal */
+  { body:"crowned", cy:41, sheen:.4,  facets2:true, crown:true },         /* Champion: crowned */
+  { body:"crowned", cy:41, sheen:.45, facets2:true, crown:true, wings:true } /* Grand Champion: winged */
+];
 function badge(rk, size){
-  const t = rk.ssl ? SSL_T : TIERS[rk.tier], id = "bg" + (gradN++);
-  let marks = "";
+  const id = "bg" + (gradN++), W = Math.round(size * 1.25), H = Math.round(size * 72 / 64);
+  const open = '<svg class="bdg t' + (rk.ssl ? 7 : rk.tier) + '" viewBox="-8 0 80 72" width="' + W + '" height="' + H + '">';
+  const sheenDef = (op) => '<linearGradient id="' + id + 's" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="' + op + '"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient>';
+  const chev = (cy, col) => '<path d="M22 ' + (cy - 1) + 'L32 ' + (cy - 9) + ' 42 ' + (cy - 1) + 'M22 ' + (cy + 7) + 'L32 ' + (cy - 1) + ' 42 ' + (cy + 7) + '" fill="none" stroke="' + col + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
   if (rk.ssl){
-    marks = '<path d="M32 17l4.6 9.6 10.4 1.4-7.6 7.2 1.9 10.3L32 40.6l-9.3 4.9 1.9-10.3-7.6-7.2 10.4-1.4z" fill="#fff" stroke="#7FA7FF" stroke-width="1.2"/>';
-  } else {
-    for (let i = 0; i < rk.sub; i++){
-      const y = 44 - i * 9 - (3 - rk.sub) * 4.5;
-      marks += '<path d="M19 ' + (y + 6) + ' L32 ' + (y - 2) + ' L45 ' + (y + 6) + '" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>';
-    }
-    if (rk.tier === 6) marks += '<path d="M24 16l4 4 4-6 4 6 4-4-1.5 7h-13z" fill="#fff" opacity=".9"/>';
+    const outer = starPath(32, 36, 32, 21, 8), inner = starPath(32, 36, 21, 14, 8);
+    return open + '<defs><linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="64" y2="72" spreadMethod="reflect">' +
+      '<stop offset="0" stop-color="#FFFFFF"/><stop offset=".3" stop-color="#9FE8FF"/><stop offset=".55" stop-color="#E2C2FF"/><stop offset=".8" stop-color="#FFFFFF"/><stop offset="1" stop-color="#8FC4FF"/>' +
+      '<animateTransform attributeName="gradientTransform" type="translate" values="-40 -40;40 40;-40 -40" dur="5s" repeatCount="indefinite"/></linearGradient></defs>' +
+      '<path d="' + outer + '" fill="url(#' + id + ')" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/>' +
+      '<path d="' + inner + '" fill="rgba(20,30,60,.35)" stroke="rgba(255,255,255,.7)" stroke-width="1"/>' +
+      '<path d="M32 23L40 36 32 49 24 36Z" fill="#fff"/><path d="M32 23L40 36H24Z" fill="#CFEFFF"/></svg>';
   }
-  return '<svg viewBox="0 0 64 72" width="' + size + '" height="' + Math.round(size * 72 / 64) + '"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + t.c[0] + '"/><stop offset="1" stop-color="' + t.c[1] + '"/></linearGradient></defs>' +
-    '<path d="M32 2L60 14V38C60 54 47 64 32 70 17 64 4 54 4 38V14Z" fill="url(#' + id + ')" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/>' +
-    '<path d="M32 9L53 18V38C53 50 44 58 32 63 20 58 11 50 11 38V18Z" fill="rgba(0,0,0,.2)"/>' + marks + '</svg>';
+  const t = TIERS[rk.tier], cf = B_TIER[rk.tier], body = B_BODY[cf.body], cy = cf.cy;
+  const inner = 'transform="translate(32 ' + cy + ') scale(.74) translate(-32 -' + cy + ')"';
+  let s = open + '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + t.c[0] + '"/><stop offset="1" stop-color="' + t.c[1] + '"/></linearGradient>' + sheenDef(cf.sheen) + "</defs>";
+  const fill = 'fill="url(#' + id + ')" stroke="rgba(255,255,255,.6)" stroke-width="1.3" stroke-linejoin="round"';
+  if (cf.wings){
+    const wing = '<path d="M9 30C0 26-6 19-8 11-2 15 4 18 9 20Z"/><path d="M9 39C-1 37-7 32-8 25-2 29 4 31 9 32Z"/><path d="M10 48C1 48-4 44-6 38-1 41 4 42 10 42Z"/>';
+    s += '<g ' + fill + ">" + wing + '</g><g transform="translate(64 0) scale(-1 1)" ' + fill + ">" + wing + "</g>";
+  }
+  if (cf.fins) s += '<path d="M7 20L-1 15 1 35 7 39Z" ' + fill + '/><path d="M57 20L65 15 63 35 57 39Z" ' + fill + "/>";
+  s += '<path d="' + body + '" ' + fill + "/>";
+  if (cf.crown) s += '<path d="M19 18L16 6 24 11 32 1 40 11 48 6 45 18Z" ' + fill + '/><circle cx="32" cy="8" r="2" fill="#fff"/>';
+  if (cf.facets) s += '<path d="M13 12L32 21 51 12M4 30L32 21 60 30M32 21V69M13 55L32 21 51 55" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1"/>';
+  if (cf.facets2) s += '<path d="M9 22L32 30 55 22M32 16V30" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1"/>';
+  s += '<path d="' + body + '" fill="url(#' + id + 's)"/>';
+  if (cf.studs) s += '<circle cx="19" cy="13" r="1.8" fill="#fff" opacity=".8"/><circle cx="45" cy="13" r="1.8" fill="#fff" opacity=".8"/>';
+  s += '<path d="' + body + '" ' + inner + ' fill="rgba(0,0,0,.24)"' + (cf.bevel ? ' stroke="rgba(255,255,255,.4)" stroke-width="1.4"' : "") + "/>";
+  s += chev(cy - 2, "#fff");
+  const n = rk.sub || 1, px = 32 - (n - 1) * 5;
+  for (let i = 0; i < n; i++){ const x = px + i * 10, y = cy + 14; s += '<path d="M' + x + " " + (y - 3.6) + "L" + (x + 3.6) + " " + y + " " + x + " " + (y + 3.6) + " " + (x - 3.6) + " " + y + 'Z" fill="#fff" stroke="' + t.c[1] + '" stroke-width=".8"/>'; }
+  return s + "</svg>";
 }
 function verdict(p){
   if (p >= .95) return "<b>Supersonic Legend.</b> You've mastered everything in the app. Book the exam.";
@@ -885,7 +938,11 @@ function finishLesson(){
   save();
   $("lbar").style.width = "100%";
   const p1 = readiness().p, r0 = rankOf(LS.p0), r1 = rankOf(p1), lv = levelOf(totalXP()), secs = Math.round((Date.now() - LS.t0) / 1000);
-  let h = '<div class="burst">' + badge(r1, 84) + "</div>";
+  const tierUp = r1.step > r0.step;
+  let h = tierUp
+    ? '<div class="flip"><div class="fi" id="rkflip"><div class="ff">' + badge(r0, 84) + '</div><div class="ff bk">' + badge(r1, 84) + '</div></div></div><div class="rkup" id="rkup">RANKED UP · ' + r1.full.toUpperCase() + "</div>"
+    : '<div class="burst">' + badge(r1, 84) + "</div>";
+  if (tierUp) setTimeout(() => { const f = $("rkflip"), u = $("rkup"); if (f) f.classList.add("go"); if (u) u.classList.add("on"); }, 650);
   h += "<h1>" + (perfect ? "Perfect lesson!" : "Lesson complete!") + "</h1>";
   h += '<div class="sub">' + (LS.title ? esc(LS.title) : "") + "</div>";
   h += '<div class="rtiles"><div style="border-color:var(--xp)"><span style="color:var(--xp)">TOTAL XP</span><b>' + LS.xp + '</b></div><div style="border-color:var(--ok)"><span style="color:var(--ok)">ACCURACY</span><b>' + Math.round(acc * 100) + '%</b></div><div style="border-color:var(--acc)"><span style="color:var(--acc)">TIME</span><b>' + Math.floor(secs / 60) + ":" + pad(secs % 60) + "</b></div></div>";
