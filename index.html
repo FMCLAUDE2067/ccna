@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>CCNA Ranked</title>
+<meta name="theme-color" content="#0B0D12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="CCNA Ranked">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<style>
+:root{
+  --bg:#0B0D12; --panel:#151922; --panel2:#11141B; --raise:#1C212C;
+  --acc:#4CC2FF; --acc-ink:#04131C; --acc-soft:rgba(76,194,255,.14);
+  --xp:#9B87FF; --flame:#FF8A3D;
+  --txt:#F2F4F8; --dim:#A3ACBB; --fade:#7A8394;
+  --line:#2A303C; --line2:#222833; --track:#232937;
+  --ok:#3EE08F; --ok-soft:rgba(62,224,143,.13); --bad:#FF6B6B; --bad-soft:rgba(255,107,107,.13); --warn:#FFB547;
+  --r:16px;
+  --ui:"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+  --num:"Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:#000;font-family:var(--ui);color:var(--txt);display:flex;align-items:center;justify-content:center;overflow:hidden;-webkit-font-smoothing:antialiased}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01ms!important}}
+button{font-family:inherit;color:inherit}
+code{font-family:var(--mono);font-size:.92em;background:var(--raise);border:1px solid var(--line2);border-radius:6px;padding:1px 5px;color:#CFE9FF}
+#frame{position:relative;background:var(--bg);overflow:hidden;
+  width:min(100vw,calc(100vh * 9 / 16));height:min(100vh,calc(100vw * 16 / 9));
+  width:min(100dvw,calc(100dvh * 9 / 16));height:min(100dvh,calc(100dvw * 16 / 9));
+  border:1px solid var(--line);display:flex;flex-direction:column}
+@media (max-width:520px){
+  #frame{border:none;width:100dvw;height:100dvh}
+  #top{padding-top:calc(10px + env(safe-area-inset-top))!important}
+  #tabbar{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
+  .ov .lhead{padding-top:calc(12px + env(safe-area-inset-top))!important}
+  .ov .lfoot,.fb{padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
+  .modal{padding-top:calc(16px + env(safe-area-inset-top))!important}
+}
+
+/* ---------- boot ---------- */
+#boot{position:absolute;inset:0;background:#000;z-index:90;padding:18px 14px;cursor:pointer;font-family:var(--mono);transition:opacity .3s}
+#boot.off{opacity:0;pointer-events:none}
+#bootlog{white-space:pre-wrap;color:#2E8FC2;font-size:11.5px;line-height:1.6}
+#bootlog i{font-style:normal;color:var(--acc)}
+#bootlog b{font-weight:400;color:var(--ok)}
+#bootlog u{text-decoration:none;color:var(--acc);animation:blink 1s step-end infinite}
+#bhint{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:11px;color:#2A5C7A;letter-spacing:.1em}
+@keyframes blink{50%{opacity:0}}
+
+/* ---------- chrome ---------- */
+#top{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line2);flex:0 0 auto}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--num);font-weight:700;font-size:14px;letter-spacing:.08em}
+.brand small{font-family:var(--ui);font-weight:500;font-size:10px;letter-spacing:.1em;color:var(--fade)}
+#dot{width:7px;height:7px;border-radius:50%;border:1px solid var(--fade)}
+#dot.ok{background:var(--ok);border-color:var(--ok)}
+#dot.busy{background:var(--warn);border-color:var(--warn)}
+#dot.err{background:var(--bad);border-color:var(--bad)}
+#dot.off{background:none;border-color:var(--line)}
+.stats{display:flex;gap:8px;align-items:center}
+.chip{display:flex;align-items:center;gap:4px;font-family:var(--num);font-weight:700;font-size:13px;padding:4px 9px;border-radius:99px;background:var(--panel);border:1px solid var(--line2)}
+.chip svg{width:15px;height:15px}
+.chip.fl{color:var(--flame)} .chip.fl.cold{color:var(--fade)}
+.chip.lv{color:var(--xp)}
+#scroll{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:14px 14px 40px;-webkit-overflow-scrolling:touch}
+#scroll::-webkit-scrollbar{width:4px}#scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:2px}
+.page{display:none}.page.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+#tabbar{display:flex;border-top:1px solid var(--line2);background:var(--panel2);padding:7px 6px 8px;flex:0 0 auto}
+#tabbar button{flex:1 1 0;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--fade);font-size:10.5px;font-weight:600;letter-spacing:.08em;padding:4px 0;cursor:pointer}
+#tabbar button svg{width:22px;height:22px}
+#tabbar button.on{color:var(--acc)}
+
+/* ---------- generic ---------- */
+.card{background:var(--panel);border:1px solid var(--line2);border-radius:var(--r);padding:14px;margin-bottom:12px;position:relative}
+.hd{font-size:10.5px;font-weight:600;letter-spacing:.16em;color:var(--dim);margin-bottom:11px;display:flex;justify-content:space-between;align-items:center;text-transform:uppercase}
+.hd span{letter-spacing:.04em;color:var(--fade);text-transform:none;font-weight:500}
+.btn{border:1px solid var(--line);background:var(--raise);color:var(--txt);font-size:13px;font-weight:700;letter-spacing:.08em;padding:12px 14px;border-radius:14px;cursor:pointer;text-transform:uppercase;transition:transform .08s, filter .15s}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);box-shadow:0 3px 0 #1F7FB0}
+.btn.pri:active{box-shadow:0 1px 0 #1F7FB0;transform:translateY(2px)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#05210F;box-shadow:0 3px 0 #1E9C5C}
+.btn.badb{background:var(--bad);border-color:var(--bad);color:#2A0707;box-shadow:0 3px 0 #B94040}
+.btn.ghost{background:none;border-color:var(--line)}
+.btn.sm{font-size:11px;padding:8px 10px;border-radius:11px}
+.btn.full{width:100%}
+.btn:disabled{background:var(--track)!important;border-color:var(--track)!important;color:var(--fade)!important;box-shadow:none!important;cursor:default}
+.row{display:flex;gap:8px;align-items:center}
+.row > *{min-width:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.muted{color:var(--fade);font-size:12.5px;line-height:1.55}
+.tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.1em;padding:3px 7px;border-radius:7px;background:var(--acc-soft);color:var(--acc);text-transform:uppercase}
+.tag.xp{background:rgba(155,135,255,.15);color:var(--xp)}
+.tag.warn{background:rgba(255,181,71,.14);color:var(--warn)}
+.tag.dim{background:var(--raise);color:var(--fade)}
+.bar{height:8px;border-radius:99px;background:var(--track);overflow:hidden}
+.bar > i{display:block;height:100%;border-radius:99px;background:var(--acc);width:0;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.bar.xp > i{background:var(--xp)}
+input[type=text],input[type=password],select{background:var(--panel2);border:1px solid var(--line);color:var(--txt);font-family:var(--ui);font-size:16px;padding:10px 11px;width:100%;outline:none;border-radius:12px}
+input:focus,select:focus{border-color:var(--acc)}
+input::placeholder{color:var(--fade);opacity:.7}
+label.fl{display:block;font-size:10.5px;letter-spacing:.12em;color:var(--dim);margin:0 0 5px;font-weight:600;text-transform:uppercase}
+.fld{margin-bottom:11px}
+.msg{font-size:12px;margin-top:8px;color:var(--fade);line-height:1.5;min-height:16px;word-break:break-word}
+.msg.bad{color:var(--bad)}.msg.good{color:var(--ok)}
+.sw{position:relative;width:46px;height:28px;flex:0 0 auto;border-radius:99px;background:var(--track);border:1px solid var(--line);cursor:pointer;transition:background .2s}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--dim);transition:transform .2s,background .2s}
+.sw.on{background:var(--acc)}.sw.on:after{transform:translateX(18px);background:#fff}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0}
+.setrow .muted{font-size:12px}
+
+/* ---------- learn ---------- */
+.hero{display:flex;align-items:center;gap:14px}
+.ring{position:relative;width:64px;height:64px;flex:0 0 auto}
+.ring svg{width:64px;height:64px;transform:rotate(-90deg)}
+.ring .rv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--num);font-weight:700;font-size:15px;line-height:1}
+.ring .rv small{font-family:var(--ui);font-size:8.5px;color:var(--fade);letter-spacing:.08em;margin-top:3px;font-weight:600}
+.hero .hm{flex:1 1 auto;min-width:0}
+.hero .hm b{display:block;font-size:15px;font-weight:700;margin-bottom:3px}
+.hero .rk{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;flex:0 0 auto;text-align:center}
+.hero .rk small{font-size:10px;color:var(--dim);font-weight:600;white-space:nowrap}
+.unit{margin:22px 0 6px}
+.unit .uh{background:linear-gradient(135deg,#17324A,#152030);border:1px solid #234560;border-radius:var(--r);padding:14px 15px}
+.unit.lock .uh{background:var(--panel);border-color:var(--line2)}
+.unit .uh .un{font-size:10.5px;font-weight:700;letter-spacing:.16em;color:var(--acc);text-transform:uppercase}
+.unit.lock .uh .un{color:var(--fade)}
+.unit .uh h2{font-family:var(--num);font-size:19px;margin:4px 0 3px}
+.unit .uh p{font-size:12.5px;color:var(--dim)}
+.path{display:flex;flex-direction:column;align-items:center;padding:18px 0 4px;gap:16px}
+.node{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;background:none;border:none}
+.node .nc{width:72px;height:66px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--num);font-weight:700;font-size:17px;background:var(--acc);color:var(--acc-ink);box-shadow:0 6px 0 #1F7FB0;transition:transform .1s}
+.node:active .nc{transform:translateY(3px);box-shadow:0 3px 0 #1F7FB0}
+.node.done .nc{background:linear-gradient(160deg,#FFE08A,#E0A526);color:#3A2600;box-shadow:0 6px 0 #9C6E10}
+.node.lock .nc{background:var(--raise);color:var(--fade);box-shadow:0 6px 0 #0E1117}
+.node.cur{margin-top:20px}
+.node.cur .nc{animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{outline:0 solid rgba(76,194,255,.35)}50%{outline:8px solid rgba(76,194,255,.0)}}
+.node .nl{font-size:12.5px;font-weight:600;max-width:150px;text-align:center;color:var(--txt)}
+.node.lock .nl{color:var(--fade)}
+.crowns{display:flex;gap:3px;position:absolute;top:-4px;right:-10px}
+.crowns i{width:9px;height:9px;border-radius:50%;background:var(--track);border:1px solid var(--line)}
+.crowns i.on{background:#FFD25A;border-color:#FFD25A}
+.cur-tip{position:absolute;top:-30px;background:var(--panel);border:1px solid var(--acc);color:var(--acc);font-size:10.5px;font-weight:800;letter-spacing:.12em;padding:4px 8px;border-radius:9px;white-space:nowrap}
+.planned{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.pl{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px dashed var(--line);border-radius:12px;font-size:12.5px;color:var(--fade)}
+.pl b{font-family:var(--num);color:var(--dim);font-size:12px;min-width:26px}
+.pl .tag{white-space:nowrap;flex:0 0 auto}
+
+/* ---------- practice ---------- */
+.prow{display:flex;align-items:center;gap:13px;padding:13px;background:var(--panel);border:1px solid var(--line2);border-radius:var(--r);margin-bottom:10px;cursor:pointer;width:100%;text-align:left}
+.prow:active{background:var(--raise)}
+.prow .pi{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;font-family:var(--num);font-weight:700;font-size:14px}
+.prow .pt{flex:1 1 auto;min-width:0}
+.prow .pt b{display:block;font-size:14.5px;margin-bottom:2px}
+.prow .pt span{font-size:12px;color:var(--fade)}
+.prow .pn{font-family:var(--num);font-weight:700;font-size:18px;color:var(--acc)}
+.prow.off{opacity:.45}
+
+/* ---------- rank ---------- */
+.rankhero{text-align:center;padding:20px 14px 16px;background:radial-gradient(120% 80% at 50% 0%,rgba(76,194,255,.12),transparent 60%),var(--panel)}
+.rankhero h2{font-family:var(--num);font-size:24px;margin-top:8px}
+.rankhero .div{font-size:13px;color:var(--dim);margin-top:2px;font-weight:600}
+.pips{display:flex;gap:5px;justify-content:center;margin-top:10px}
+.pips i{width:26px;height:6px;border-radius:99px;background:var(--track)}
+.pips i.on{background:var(--acc)}
+.big{font-family:var(--num);font-weight:700;font-size:38px;line-height:1}
+.verdict{margin-top:12px;font-size:13px;line-height:1.55;color:var(--dim);padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line2);text-align:left}
+.verdict b{color:var(--txt)}
+.dom{margin-bottom:14px}
+.dom .dt{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:6px;gap:8px}
+.dom .dt span{color:var(--fade);font-weight:500;white-space:nowrap}
+.objs{margin-top:8px;display:none}
+.dom.open .objs{display:block}
+.ob{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line2);font-size:12px;cursor:pointer}
+.ob b{font-family:var(--num);min-width:28px;color:var(--dim)}
+.ob .on{flex:1 1 auto;min-width:0;color:var(--txt)}
+.ob .ov2{font-family:var(--num);font-weight:700;min-width:36px;text-align:right}
+.ob.none .on{color:var(--fade)}
+.ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 4px;text-align:center}
+.ladder div{font-size:9.5px;color:var(--fade);line-height:1.25;font-weight:600}
+.ladder div.me{color:var(--txt)}
+.ladder div.ready{position:relative}
+.days{display:flex;align-items:flex-end;gap:4px;height:70px}
+.days div{flex:1 1 0;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.days i{display:block;background:var(--xp);border-radius:4px 4px 1px 1px;min-height:2px;opacity:.85}
+.days i.zero{background:var(--track)}
+.days i.today{opacity:1;box-shadow:0 0 10px rgba(155,135,255,.5)}
+.dlab{display:flex;gap:4px;margin-top:5px}
+.dlab span{flex:1 1 0;text-align:center;font-size:9px;color:var(--fade)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kv div{background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:10px 11px}
+.kv b{display:block;font-family:var(--num);font-size:20px}
+.kv span{font-size:11px;color:var(--fade)}
+
+/* ---------- overlays ---------- */
+.ov{position:absolute;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column}
+.ov.on{display:flex;animation:fade .2s ease}
+.lhead{display:flex;align-items:center;gap:12px;padding:12px 14px;flex:0 0 auto}
+.iconb{background:none;border:none;color:var(--fade);font-size:22px;line-height:1;width:30px;height:30px;cursor:pointer;flex:0 0 auto}
+.lprog{flex:1 1 auto;height:12px;border-radius:99px;background:var(--track);overflow:hidden}
+.lprog i{display:block;height:100%;background:var(--ok);border-radius:99px;width:0;transition:width .4s ease;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.lxp{font-family:var(--num);font-weight:700;font-size:13px;color:var(--xp);min-width:52px;text-align:right}
+.lbody{flex:1 1 auto;overflow-y:auto;padding:6px 16px 24px}
+.lfoot{padding:12px 16px 16px;border-top:1px solid var(--line2);flex:0 0 auto}
+.qmeta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.qtext{font-size:18px;font-weight:600;line-height:1.45;margin-bottom:18px}
+.qtext code{font-size:.85em}
+.hint{font-size:12px;color:var(--fade);margin:-8px 0 12px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--panel);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:13px 13px;margin-bottom:10px;font-size:15px;line-height:1.4;cursor:pointer}
+.opt .ol{flex:0 0 auto;width:26px;height:26px;border-radius:8px;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--fade)}
+.opt.sel{border-color:var(--acc);background:rgba(76,194,255,.08)}
+.opt.sel .ol{border-color:var(--acc);color:var(--acc)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.right .ol{border-color:var(--ok);color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .ol{border-color:var(--bad);color:var(--bad)}
+.slots{min-height:64px;border-bottom:2px solid var(--line);padding:6px 0 12px;margin-bottom:16px;display:flex;flex-direction:column;gap:8px}
+.slots .empty{color:var(--fade);font-size:13px;padding:12px 0;text-align:center}
+.bank{display:flex;flex-wrap:wrap;gap:8px}
+.ch{background:var(--panel);border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:10px 12px;font-size:14.5px;font-weight:500;cursor:pointer;text-align:left}
+.slots .ch{display:flex;gap:10px;align-items:center;width:100%}
+.slots .ch em{font-style:normal;font-family:var(--num);font-weight:700;color:var(--acc);min-width:16px}
+.ch.used{visibility:hidden}
+.ch.right{border-color:var(--ok);background:var(--ok-soft)}
+.ch.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mgrid .col{display:flex;flex-direction:column;gap:10px}
+.mi{background:var(--panel);border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:12px 10px;font-size:14px;font-weight:500;cursor:pointer;min-height:54px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.3;transition:opacity .25s}
+.mi.sel{border-color:var(--acc);background:rgba(76,194,255,.08)}
+.mi.done{border-color:var(--ok);background:var(--ok-soft);opacity:.45;cursor:default}
+.mi.shake{border-color:var(--bad);background:var(--bad-soft);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.term{background:#05070A;border:1px solid var(--line);border-radius:12px;padding:14px 12px;font-family:var(--mono);font-size:14px;display:flex;align-items:center;gap:6px}
+.term .pr{color:var(--ok);white-space:nowrap}
+.term input{flex:1 1 auto;min-width:0;background:none;border:none;outline:none;color:var(--txt);font-family:var(--mono);font-size:16px;padding:0}
+.term.right{border-color:var(--ok)}.term.wrong{border-color:var(--bad)}
+.gin{font-family:var(--mono)!important;font-size:18px!important;padding:14px!important;text-align:center;letter-spacing:.02em}
+.gin.right{border-color:var(--ok)!important}.gin.wrong{border-color:var(--bad)!important}
+.dg{width:100%;height:auto;display:block;margin:0 0 16px;background:var(--panel2);border:1px solid var(--line2);border-radius:14px}
+.dg .lk{stroke:#3B4556;stroke-width:2.5}
+.dg .hit{stroke:transparent;stroke-width:26;cursor:pointer}
+.dg .lb rect{fill:#1A1F29;stroke:#2E3645}
+.dg .lb text{fill:var(--dim);font:600 10px var(--ui)}
+.dg .nd .ic{fill:#1B2433;stroke:var(--acc);stroke-width:1.6}
+.dg .nd .gl{stroke:var(--acc);stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.dg .nd text{fill:var(--txt);font:700 11px var(--ui);text-anchor:middle}
+.dg .tp{cursor:pointer}
+.dg .sel .lk,.dg .sel .ic{stroke:var(--warn)}
+.dg .sel .lb rect{stroke:var(--warn)}
+.dg .right .lk,.dg .right .ic{stroke:var(--ok)}
+.dg .right .lb rect{stroke:var(--ok)}
+.dg .wrong .lk,.dg .wrong .ic{stroke:var(--bad)}
+.dg .wrong .lb rect{stroke:var(--bad)}
+.fb{position:absolute;left:0;right:0;bottom:0;padding:16px;transform:translateY(105%);transition:transform .25s cubic-bezier(.2,.8,.2,1);border-top:2px solid;z-index:5;max-height:72%;overflow-y:auto}
+.fb.on{transform:none}
+.fb.good{background:#0F2A1D;border-color:var(--ok)}
+.fb.badf{background:#2D1416;border-color:var(--bad)}
+.fbh{font-family:var(--num);font-weight:700;font-size:19px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.fb.good .fbh{color:var(--ok)}.fb.badf .fbh{color:var(--bad)}
+.fbt{font-size:13.5px;line-height:1.55;color:#E3E8EF;margin-bottom:14px}
+.fbt .ca{margin-bottom:8px}
+.fbt .ca b{color:#fff}
+.fbt p{margin-bottom:6px}
+.fbx{display:flex;gap:8px}
+.fbx .btn{flex:1 1 0}
+.fbx .btn.ghost{flex:0 0 auto;border-color:rgba(255,255,255,.25);font-size:11.5px}
+
+/* results */
+.res{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px;text-align:center;overflow-y:auto}
+.res h1{font-family:var(--num);font-size:28px;margin:10px 0 4px}
+.res .sub{color:var(--dim);font-size:14px;margin-bottom:20px}
+.rtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;margin-bottom:16px}
+.rtiles div{border:2px solid;border-radius:14px;padding:10px 6px}
+.rtiles b{display:block;font-family:var(--num);font-size:22px;margin-top:4px}
+.rtiles span{font-size:10px;font-weight:800;letter-spacing:.12em}
+.rk-move{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;background:var(--panel);border:1px solid var(--line2);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.rk-move .ar{color:var(--fade);font-size:20px}
+.rk-move .rn{font-size:12px;font-weight:600;margin-top:4px}
+.burst{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+
+/* modal */
+.modal{position:absolute;inset:0;background:rgba(0,0,0,.72);z-index:70;display:none;align-items:flex-end;padding:16px;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.modal.on{display:flex}
+.sheet{width:100%;max-height:88%;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;animation:up .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.sheet h3{font-family:var(--num);font-size:20px;margin:6px 0 10px}
+.sheet .cb{font-size:14px;line-height:1.6;color:#DCE2EA}
+.sheet .cb p{margin-bottom:10px}
+.sheet table{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:12.5px}
+.sheet th{text-align:left;color:var(--fade);font-weight:600;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;padding:5px 6px;border-bottom:1px solid var(--line)}
+.sheet td{padding:6px;border-bottom:1px solid var(--line2);vertical-align:top}
+.sheet .x{float:right}
+
+/* flashcards */
+.fcwrap{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;padding:10px 18px;perspective:1200px}
+.fcard{position:relative;height:300px;cursor:pointer;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.fcard.flip{transform:rotateY(180deg)}
+.fface{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.fface.back{transform:rotateY(180deg);background:linear-gradient(160deg,#16324A,#141C28);border-color:#2A5478}
+.fface b{font-size:21px;line-height:1.4;font-weight:600}
+.fface small{position:absolute;top:16px;left:0;right:0;font-size:10.5px;letter-spacing:.14em;color:var(--fade);font-weight:700}
+.fbtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+
+#toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:var(--raise);border:1px solid var(--line);color:var(--txt);padding:10px 14px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:all .25s;z-index:95;max-width:86%;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.keybox{font-family:var(--mono);font-size:12px;word-break:break-all;background:#05070A;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0;color:#CFE9FF;user-select:all;-webkit-user-select:all}
+ol.steps{padding-left:18px;font-size:12.5px;line-height:1.6;color:var(--dim)}
+ol.steps li{margin-bottom:4px}
+</style>
+</head>
+<body>
+<div id="frame">
+
+  <div id="boot"><div id="bootlog"></div><div id="bhint">TAP TO SKIP</div></div>
+
+  <div id="top">
+    <div class="brand"><span id="dot" class="off"></span>CCNA RANKED <small id="dotTxt">LOCAL</small></div>
+    <div class="stats">
+      <div class="chip fl" id="chStreak"></div>
+      <div class="chip lv" id="chLevel"></div>
+    </div>
+  </div>
+
+  <div id="scroll">
+    <div class="page on" id="pg-learn"></div>
+    <div class="page" id="pg-practice"></div>
+    <div class="page" id="pg-rank"></div>
+    <div class="page" id="pg-set"></div>
+  </div>
+
+  <nav id="tabbar">
+    <button data-p="learn" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2.5"/><circle cx="18" cy="12" r="2.5"/><circle cx="6" cy="19" r="2.5"/><path d="M8.3 6.2l7.4 4.6M15.7 13.2l-7.4 4.6"/></svg>LEARN</button>
+    <button data-p="practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>PRACTICE</button>
+    <button data-p="rank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2l8 3.5v6.2c0 4.8-3.4 8.4-8 10.3-4.6-1.9-8-5.5-8-10.3V5.5z"/><path d="M8.5 13l3.5-3 3.5 3" stroke-linecap="round"/></svg>RANK</button>
+    <button data-p="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.3"/><circle cx="10" cy="17" r="2.3"/></svg>SET</button>
+  </nav>
+
+  <!-- lesson -->
+  <div class="ov" id="lesson">
+    <div class="lhead"><button class="iconb" id="lquit" aria-label="Quit">✕</button><div class="lprog"><i id="lbar"></i></div><div class="lxp" id="lxp">0 XP</div></div>
+    <div class="lbody" id="lbody"></div>
+    <div class="lfoot"><button class="btn pri full" id="lcheck" disabled>Check</button></div>
+    <div class="fb" id="fb">
+      <div class="fbh" id="fbh"></div>
+      <div class="fbt" id="fbt"></div>
+      <div class="fbx"><button class="btn ghost" id="fbcard">Concept card</button><button class="btn" id="fbnext">Continue</button></div>
+    </div>
+  </div>
+
+  <!-- results -->
+  <div class="ov" id="results"><div class="res" id="resbody"></div><div class="lfoot"><button class="btn pri full" id="resdone">Continue</button></div></div>
+
+  <!-- flashcards -->
+  <div class="ov" id="flash">
+    <div class="lhead"><button class="iconb" id="fquit" aria-label="Close">✕</button><div class="lprog"><i id="fbar"></i></div><div class="lxp" id="fxp">0 XP</div></div>
+    <div class="fcwrap"><div class="fcard" id="fcard"><div class="fface"><small id="fobj"></small><b id="ffront"></b><div class="muted" style="margin-top:18px">Tap to flip</div></div><div class="fface back"><small>ANSWER</small><b id="fback"></b></div></div></div>
+    <div class="lfoot"><div class="fbtns" id="fbtns" style="visibility:hidden"><button class="btn badb" data-g="0">Again</button><button class="btn pri" data-g="1">Good</button><button class="btn ok" data-g="2">Easy</button></div></div>
+  </div>
+
+  <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+  <div id="toast"></div>
+</div>
+
+<script src="content.js?v=1.0.0"></script>
+<script>
+'use strict';
+const VERSION = "1.0.0";
+const C = window.CCNA;
+const $ = id => document.getElementById(id);
+const KEY = "ccnaRanked.db", CKEY = "ccnaRanked.cfg", GFILE = "ccna-progress.json", API = "https://api.github.com";
+const DAY = 864e5;
+const INTERVALS = [0, 1, 3, 7, 16, 35];   /* days until due, per spaced-repetition box */
+const MASTERY_N = 12;                      /* questions per objective needed to show full mastery */
+const ROMAN = ["", "I", "II", "III", "IV"];
+
+/* ======================= content indexes ======================= */
+const QS = C.questions, QMAP = {}; QS.forEach(q => QMAP[q.id] = q);
+const SKMAP = {}; C.skills.forEach(s => SKMAP[s.id] = s);
+const OBJMAP = {}; C.objectives.forEach(o => OBJMAP[o.id] = o);
+const ORDER = C.units.flatMap(u => u.skills).filter(id => SKMAP[id]);
+const FMAP = {}; C.flash.forEach(f => FMAP[f.id] = f);
+
+/* ======================= utils ======================= */
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const pad = n => (n < 10 ? "0" : "") + n;
+function ymd(d){ d = d || new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const stripTags = s => String(s).replace(/<[^>]+>/g, "");
+function hhmm(t){ const d = new Date(t); return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+let toastT;
+function toast(m){ const t = $("toast"); t.innerHTML = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2600); }
+
+/* ======================= state ======================= */
+function blankDb(){
+  return { v:1, settings:{ ts:0, goal:50, unlockAll:false }, days:{}, q:{}, skills:{}, fc:{},
+           push:{ ts:0, on:false, hour:19, tz:"", publicKey:"", subs:{} } };
+}
+function normalise(d){
+  const b = blankDb();
+  d = (d && typeof d === "object") ? d : {};
+  for (const k in b) if (d[k] == null || typeof d[k] !== typeof b[k]) d[k] = b[k];
+  d.settings = Object.assign(b.settings, d.settings);
+  d.push = Object.assign(b.push, d.push);
+  if (!d.push.subs || typeof d.push.subs !== "object") d.push.subs = {};
+  return d;
+}
+let db = normalise((() => { try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } })());
+let cfg = (() => { try { return JSON.parse(localStorage.getItem(CKEY)) || {}; } catch(e){ return {}; } })();
+if (!cfg.dev) cfg.dev = Math.random().toString(36).slice(2, 8);
+function saveCfg(){ try { localStorage.setItem(CKEY, JSON.stringify(cfg)); } catch(e){} }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e){} queuePush(); }
+saveCfg();
+
+/* ======================= XP, levels, streak ======================= */
+function dayXP(k){ const d = db.days[k]; let s = 0; if (d) for (const x in d) s += d[x]; return s; }
+function totalXP(){ let s = 0; for (const k in db.days) s += dayXP(k); return s; }
+function addXP(n){ const k = ymd(); const d = db.days[k] || (db.days[k] = {}); d[cfg.dev] = (d[cfg.dev] || 0) + n; }
+function levelOf(xp){ let L = 1; while (25 * (L + 1) * L <= xp) L++; return { L, cur: xp - 25 * L * (L - 1), need: 50 * L }; }
+function streak(){
+  const d = new Date(); let n = 0;
+  if (dayXP(ymd(d)) === 0) d.setDate(d.getDate() - 1);
+  while (dayXP(ymd(d)) > 0){ n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+
+/* ======================= mastery and readiness ======================= */
+const GEN_OBJ = { net:"1.3", bcast:"1.3", first:"1.3", last:"1.3", hosts:"1.3", mask:"1.3", fit:"1.3", v6short:"1.4", eui64:"1.4" };
+const OBJ_ITEMS = {};
+C.objectives.concat([{id:"F"}]).forEach(o => OBJ_ITEMS[o.id] = []);
+QS.forEach(q => (OBJ_ITEMS[q.obj] = OBJ_ITEMS[q.obj] || []).push(q.id));
+C.skills.forEach(s => (s.gen || []).forEach(k => { const o = GEN_OBJ[k]; if (o && OBJ_ITEMS[o].indexOf("g:" + k) < 0) OBJ_ITEMS[o].push("g:" + k); }));
+
+function qStrength(r){
+  if (!r || !r.h) return 0;
+  let sw = 0, s = 0;
+  for (let i = 0; i < r.h.length; i++){ const w = i + 1; sw += w; if (r.h[i] === "1") s += w; }
+  return (s / sw) * Math.min(1, r.h.length / 2);
+}
+function objMastery(obj){
+  const ids = OBJ_ITEMS[obj] || [];
+  if (!ids.length) return { m:0, has:false, seen:0, n:0 };
+  const sc = ids.map(id => qStrength(db.q[id])).sort((a, b) => b - a);
+  const need = Math.min(ids.length, MASTERY_N);
+  let sum = 0; for (let i = 0; i < need; i++) sum += sc[i];
+  let m = sum / need, last = 0, seen = 0;
+  ids.forEach(id => { const r = db.q[id]; if (r){ seen++; if (r.last > last) last = r.last; } });
+  if (last){ const days = (Date.now() - last) / DAY; if (days > 14) m *= Math.max(.5, Math.exp(-(days - 14) / 60)); }
+  return { m, has:true, seen, n:ids.length };
+}
+function readiness(){
+  let total = 0, maxR = 0, covered = 0;
+  const doms = C.domains.map(d => {
+    const objs = C.objectives.filter(o => o.d === d.id);
+    const ms = objs.map(o => Object.assign({ o }, objMastery(o.id)));
+    const avg = ms.reduce((a, x) => a + x.m, 0) / objs.length;
+    const has = ms.filter(x => x.has).length;
+    covered += has;
+    total += d.w / 100 * avg;
+    maxR += d.w / 100 * has / objs.length;
+    return { d, avg, ms, has };
+  });
+  return { p: total, doms, maxR, covered };
+}
+
+/* ======================= ranks ======================= */
+const TIERS = [
+  { n:"Bronze",         c:["#E9A877","#8A4B25"] },
+  { n:"Silver",         c:["#EEF2F6","#7D8896"] },
+  { n:"Gold",           c:["#FFE08A","#C08A1E"] },
+  { n:"Platinum",       c:["#B5F6FF","#2A9DB5"] },
+  { n:"Diamond",        c:["#A9CBFF","#2F5BD8"] },
+  { n:"Champion",       c:["#DCC0FF","#7A3BD6"] },
+  { n:"Grand Champion", c:["#FFA3B5","#C21E45"] }
+];
+const SSL_T = { n:"Supersonic Legend", c:["#FFFFFF","#7FA7FF"] };
+/* readiness 0–80% climbs Bronze I to Champion III (72 divisions), 80–95% is Grand Champion (12 divisions), 95%+ is SSL */
+function rankOf(p){
+  if (p >= .95) return { ssl:true, tier:7, sub:0, div:0, step:84, frac:1, name:SSL_T.n, full:SSL_T.n };
+  let s = p < .8 ? p / .8 * 72 : 72 + (p - .8) / .15 * 12;
+  s = Math.max(0, Math.min(83.999, s));
+  const step = Math.floor(s), frac = s - step, r = Math.floor(step / 4), div = step % 4 + 1;
+  const tier = Math.floor(r / 3), sub = r % 3 + 1;
+  const name = TIERS[tier].n + " " + ROMAN[sub];
+  return { tier, sub, div, step, frac, name, full: name + " · Div " + div };
+}
+function stepToP(step){ return step < 72 ? step / 72 * .8 : .8 + (step - 72) / 12 * .15; }
+let gradN = 0;
+function badge(rk, size){
+  const t = rk.ssl ? SSL_T : TIERS[rk.tier], id = "bg" + (gradN++);
+  let marks = "";
+  if (rk.ssl){
+    marks = '<path d="M32 17l4.6 9.6 10.4 1.4-7.6 7.2 1.9 10.3L32 40.6l-9.3 4.9 1.9-10.3-7.6-7.2 10.4-1.4z" fill="#fff" stroke="#7FA7FF" stroke-width="1.2"/>';
+  } else {
+    for (let i = 0; i < rk.sub; i++){
+      const y = 44 - i * 9 - (3 - rk.sub) * 4.5;
+      marks += '<path d="M19 ' + (y + 6) + ' L32 ' + (y - 2) + ' L45 ' + (y + 6) + '" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>';
+    }
+    if (rk.tier === 6) marks += '<path d="M24 16l4 4 4-6 4 6 4-4-1.5 7h-13z" fill="#fff" opacity=".9"/>';
+  }
+  return '<svg viewBox="0 0 64 72" width="' + size + '" height="' + Math.round(size * 72 / 64) + '"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + t.c[0] + '"/><stop offset="1" stop-color="' + t.c[1] + '"/></linearGradient></defs>' +
+    '<path d="M32 2L60 14V38C60 54 47 64 32 70 17 64 4 54 4 38V14Z" fill="url(#' + id + ')" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/>' +
+    '<path d="M32 9L53 18V38C53 50 44 58 32 63 20 58 11 50 11 38V18Z" fill="rgba(0,0,0,.2)"/>' + marks + '</svg>';
+}
+function verdict(p){
+  if (p >= .95) return "<b>Supersonic Legend.</b> You've mastered everything in the app. Book the exam.";
+  if (p >= .80) return "<b>Exam ready.</b> Grand Champion means you're consistently answering across the whole blueprint. Keep reviews ticking over and book it.";
+  if (p >= .65) return "<b>Close.</b> Champion territory. Shore up your weakest domain below. Grand Champion (80%) is the exam-ready line.";
+  if (p >= .40) return "<b>Building.</b> Solid progress, but there are gaps across the blueprint. Exam-ready is Grand Champion (80% readiness).";
+  return "<b>Not ready yet.</b> Readiness counts every exam objective, weighted like the real test. You become exam-ready at <b>Grand Champion</b> (80%).";
+}
+
+/* ======================= spaced repetition ======================= */
+function record(id, ok){
+  const now = Date.now(), r = db.q[id] || { box:0, h:"" };
+  r.h = (r.h + (ok ? "1" : "0")).slice(-8);
+  r.box = ok ? Math.min(5, (r.box || 0) + 1) : 0;
+  r.due = now + INTERVALS[r.box] * DAY;
+  r.last = now; r.ts = now; r.n = (r.n || 0) + 1; r.c = (r.c || 0) + (ok ? 1 : 0);
+  db.q[id] = r;
+}
+function isDue(id){ const r = db.q[id]; return r && r.due <= Date.now(); }
+
+/* ======================= generators ======================= */
+const ipInt = a => ((a[0] << 24) >>> 0) + (a[1] << 16) + (a[2] << 8) + a[3];
+const intIp = n => [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join(".");
+const maskInt = p => p === 0 ? 0 : (0xFFFFFFFF << (32 - p)) >>> 0;
+function parseIp(s){
+  const m = String(s).trim().match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (!m) return null;
+  const a = m.slice(1).map(Number);
+  return a.every(x => x <= 255) ? ipInt(a) : null;
+}
+function randIp(){
+  const t = Math.random();
+  if (t < .4) return [10, rnd(0,255), rnd(0,255), rnd(0,255)];
+  if (t < .65) return [172, rnd(16,31), rnd(0,255), rnd(0,255)];
+  if (t < .9) return [192, 168, rnd(0,255), rnd(0,255)];
+  return [rnd(11,223), rnd(0,255), rnd(0,255), rnd(1,254)];
+}
+function subnet(ipN, p){ const m = maskInt(p), net = (ipN & m) >>> 0, bc = (net | (~m >>> 0)) >>> 0; return { net, bc, first: net + 1, last: bc - 1, m }; }
+const ORD = ["first", "second", "third", "fourth"];
+function blockWhy(ipN, p){
+  const s = subnet(ipN, p), ms = intIp(s.m);
+  let t;
+  if (p % 8 === 0){
+    t = "/" + p + " ends on an octet boundary (" + ms + "). Keep the first " + (p / 8) + " octet" + (p > 8 ? "s" : "") + " and zero the rest.";
+  } else {
+    const oi = Math.floor(p / 8), mv = (s.m >>> (24 - oi * 8)) & 255, bs = 256 - mv, v = (ipN >>> (24 - oi * 8)) & 255, lo = Math.floor(v / bs) * bs;
+    t = "/" + p + " → mask <code>" + ms + "</code>. The interesting octet is the " + ORD[oi] + " (" + mv + "), so block size = 256 − " + mv + " = <b>" + bs + "</b>. " + v + " falls in " + lo + "–" + (lo + bs - 1) + ".";
+  }
+  return "<p>" + t + "</p><p>Network <code>" + intIp(s.net) + "</code> · first <code>" + intIp(s.first) + "</code> · last <code>" + intIp(s.last) + "</code> · broadcast <code>" + intIp(s.bc) + "</code></p>";
+}
+function ipGen(kind){
+  let a, p, n, s;
+  do {
+    a = randIp(); p = Math.random() < .2 ? rnd(9, 16) : rnd(17, 30); n = ipInt(a); s = subnet(n, p);
+  } while (n === s.net || n === s.bc);
+  const ip = intIp(n), want = { net:s.net, bcast:s.bc, first:s.first, last:s.last }[kind];
+  const label = { net:"network address", bcast:"broadcast address", first:"first usable host", last:"last usable host" }[kind];
+  return { q: "What is the <b>" + label + "</b> of the subnet containing <code>" + ip + "/" + p + "</code>?",
+    input:"ip", ph:"e.g. 192.168.1.0", ans: intIp(want), card:"blocksize",
+    check: v => parseIp(v) === want, why: blockWhy(n, p) };
+}
+const GEN = {
+  net: () => ipGen("net"), bcast: () => ipGen("bcast"), first: () => ipGen("first"), last: () => ipGen("last"),
+  hosts: () => { const p = rnd(18, 30), h = Math.pow(2, 32 - p) - 2;
+    return { q:"How many <b>usable hosts</b> does a <code>/" + p + "</code> subnet have?", input:"num", ph:"number", ans: h.toLocaleString("en-AU"), card:"masks",
+      check: v => Number(String(v).replace(/[,\s]/g, "")) === h,
+      why:"32 − " + p + " = " + (32 - p) + " host bits. 2<sup>" + (32 - p) + "</sup> = " + (h + 2).toLocaleString("en-AU") + ", minus network and broadcast = <b>" + h.toLocaleString("en-AU") + "</b>." }; },
+  mask: () => { const p = rnd(8, 30), m = intIp(maskInt(p));
+    return { q:"Write <code>/" + p + "</code> as a dotted-decimal subnet mask.", input:"ip", ph:"255.255.x.x", ans:m, card:"masks",
+      check: v => parseIp(v) === maskInt(p),
+      why:"/" + p + " = " + Math.floor(p / 8) + " full octet" + (p >= 16 ? "s" : "") + " of 255" + (p % 8 ? " plus " + (p % 8) + " bit" + (p % 8 > 1 ? "s" : "") + " (" + ((0xFF << (8 - p % 8)) & 255) + ")" : "") + " → <code>" + m + "</code>." }; },
+  fit: () => { const p = rnd(20, 29), hi = Math.pow(2, 32 - p) - 2, lo = Math.pow(2, 31 - p) - 1, need = rnd(lo, hi);
+    return { q:"What is the <b>longest prefix</b> (smallest subnet) that still gives at least <b>" + need.toLocaleString("en-AU") + "</b> usable hosts?", input:"text", ph:"/xx", ans:"/" + p, card:"masks",
+      check: v => { v = String(v).trim().replace(/^\//, ""); return v === String(p) || parseIp(v) === maskInt(p); },
+      why:"/" + (p + 1) + " gives " + (Math.pow(2, 31 - p) - 2).toLocaleString("en-AU") + " hosts, which isn't enough. /" + p + " gives " + hi.toLocaleString("en-AU") + ", so <b>/" + p + "</b> (" + intIp(maskInt(p)) + ")." }; },
+  v6short: () => {
+    const h = [0x2001, 0x0db8].concat(Array.from({ length: 6 }, () => Math.random() < .5 ? rnd(1, 0xff) : rnd(1, 0xffff)));
+    const s = rnd(2, 5), L = rnd(2, Math.min(4, 8 - s)); for (let i = s; i < s + L; i++) h[i] = 0;
+    if (Math.random() < .4){ const z = s + L + 1; if (z < 8) h[z] = 0; }
+    const full = h.map(x => x.toString(16).padStart(4, "0")).join(":"), ans = v6str(h);
+    return { q:"Write this IPv6 address in its <b>shortest valid form</b>:<br><code>" + full + "</code>", input:"text", ph:"2001:db8::…", ans, card:"v6format",
+      check: v => { const t = String(v).trim().toLowerCase(); if (t === ans) return true; const pv = v6parse(t); return pv && pv.join() === h.join() ? "close" : false; },
+      why:"Drop the leading zeros in each hextet, then replace the longest run of all-zero hextets with <code>::</code> (once only). A lone zero hextet stays as <code>0</code>." }; },
+  eui64: () => {
+    const mac = [rnd(0, 63) * 4, rnd(0,255), rnd(0,255), rnd(0,255), rnd(0,255), rnd(0,255)];
+    const pre = [0x2001, 0x0db8, rnd(1, 0xffff), rnd(0, 0xff)];
+    const b0 = mac[0] ^ 2, iid = [(b0 << 8) | mac[1], (mac[2] << 8) | 0xff, 0xfe00 | mac[3], (mac[4] << 8) | mac[5]];
+    const hx = n => n.toString(16).padStart(2, "0");
+    const cmac = hx(mac[0]) + hx(mac[1]) + "." + hx(mac[2]) + hx(mac[3]) + "." + hx(mac[4]) + hx(mac[5]);
+    const all = pre.concat(iid), ans = v6str(all);
+    return { q:"The interface MAC is <code>" + cmac + "</code>. With <code>ipv6 address " + v6str(pre.concat([0,0,0,0])) + "/64 eui-64</code>, what is the full IPv6 address?", input:"text", ph:"2001:db8:…", ans, card:"eui64",
+      check: v => { const pv = v6parse(v); return !!pv && pv.join() === all.join(); },
+      why:"1. Split the MAC: <code>" + hx(mac[0]) + hx(mac[1]) + hx(mac[2]) + "</code> | <code>" + hx(mac[3]) + hx(mac[4]) + hx(mac[5]) + "</code><br>2. Insert <code>fffe</code> in the middle<br>3. Flip the 7th bit of the first byte: " + hx(mac[0]) + " → <b>" + hx(b0) + "</b><br>Interface ID <code>" + iid.map(x => x.toString(16)).join(":") + "</code>. Add the prefix and you get <code>" + ans + "</code>." }; }
+};
+function v6parse(s){
+  s = String(s).trim().toLowerCase();
+  if (!/^[0-9a-f:]+$/.test(s)) return null;
+  const dc = s.split("::"); if (dc.length > 2) return null;
+  const part = x => x === "" ? [] : x.split(":");
+  const a = part(dc[0]), b = dc.length === 2 ? part(dc[1]) : [];
+  let all;
+  if (dc.length === 1){ if (a.length !== 8) return null; all = a; }
+  else { if (a.length + b.length > 7) return null; all = a.concat(Array(8 - a.length - b.length).fill("0"), b); }
+  if (!all.every(x => /^[0-9a-f]{1,4}$/.test(x))) return null;
+  return all.map(x => parseInt(x, 16));
+}
+function v6str(arr){
+  let bs = -1, bl = 0;
+  for (let i = 0; i < 8;){ if (arr[i] === 0){ let j = i; while (j < 8 && arr[j] === 0) j++; if (j - i > bl){ bs = i; bl = j - i; } i = j; } else i++; }
+  const hx = arr.map(n => n.toString(16));
+  if (bl < 2) return hx.join(":");
+  return hx.slice(0, bs).join(":") + "::" + hx.slice(bs + bl).join(":");
+}
+function makeGen(kind){
+  const g = GEN[kind]();
+  return Object.assign({ id:"g:" + kind, type:"gen", kind, obj:GEN_OBJ[kind], sim:"g:" + kind }, g);
+}
+
+/* ======================= CLI matching ======================= */
+function cliMatch(user, canon){
+  const u = user.trim().toLowerCase().split(/\s+/), c = canon.trim().toLowerCase().split(/\s+/);
+  if (u.length !== c.length) return false;
+  for (let i = 0; i < c.length; i++){
+    if (u[i] === c[i]) continue;
+    const mu = u[i].match(/^([a-z-]+)(.*)$/), mc = c[i].match(/^([a-z-]+)(.*)$/);
+    if (!mu || !mc || mu[2] !== mc[2]) return false;
+    if (mu[1].length < (i === 0 ? 2 : 1) || mc[1].indexOf(mu[1]) !== 0) return false;
+  }
+  return true;
+}
+
+/* ======================= skill state ======================= */
+const crowns = sid => (db.skills[sid] || {}).c || 0;
+function skillState(sid){
+  if (crowns(sid) > 0) return "done";
+  if (db.settings.unlockAll) return "open";
+  const i = ORDER.indexOf(sid);
+  for (let k = 0; k < i; k++) if (!crowns(ORDER[k])) return "lock";
+  return "open";
+}
+function currentSkill(){ return ORDER.find(s => skillState(s) === "open") || null; }
+
+/* ======================= diagram ======================= */
+const ICONS = {
+  router:'<circle class="ic" r="17"/><path class="gl" d="M-8-8l5 5M8 8l-5-5M8-8l-5 5M-8 8l5-5M-8-8h4M-8-8v4M8 8h-4M8 8v-4"/>',
+  switch:'<rect class="ic" x="-20" y="-12" width="40" height="24" rx="5"/><path class="gl" d="M-11-4H11M7-7.5L11-4 7-.5M11 4H-11M-7 .5L-11 4l4 3.5"/>',
+  pc:'<rect class="ic" x="-15" y="-13" width="30" height="20" rx="3"/><path class="gl" d="M-7 12H7M0 7v5"/>',
+  server:'<rect class="ic" x="-12" y="-16" width="24" height="32" rx="3"/><path class="gl" d="M-6-8H6M-6-2H6M-6 4H6"/>',
+  cloud:'<path class="ic" d="M-16 9a8 8 0 0 1 0-16 11 11 0 0 1 21-3 8 8 0 0 1 11 9 7 7 0 0 1-2 10z"/>',
+  ap:'<circle class="ic" r="9"/><path class="gl" d="M-14-12a20 20 0 0 1 28 0M-10-8a14 14 0 0 1 20 0"/>',
+  phone:'<rect class="ic" x="-14" y="-10" width="28" height="20" rx="4"/><path class="gl" d="M-8-4h4M-8 2h4M2-4h6M2 2h6"/>'
+};
+function diagramSvg(d, tap){
+  const N = {}; d.nodes.forEach(n => N[n.id] = n);
+  let s = '<svg class="dg" viewBox="0 0 ' + d.w + ' ' + d.h + '">';
+  (d.links || []).forEach(l => {
+    const a = N[l.a], b = N[l.b], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    s += '<g data-id="' + l.id + '"' + (tap ? ' class="tp"' : "") + '><line class="lk" x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '"/>' +
+      (tap ? '<line class="hit" x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '"/>' : "");
+    if (l.label){ const w = l.label.length * 5.7 + 14; s += '<g class="lb"><rect x="' + (mx - w / 2) + '" y="' + (my - 10) + '" width="' + w + '" height="20" rx="6"/><text x="' + mx + '" y="' + (my + 3.5) + '" text-anchor="middle">' + esc(l.label) + '</text></g>'; }
+    s += "</g>";
+  });
+  d.nodes.forEach(n => {
+    s += '<g class="nd' + (tap ? " tp" : "") + '" data-id="' + n.id + '" transform="translate(' + n.x + ',' + n.y + ')">' + (ICONS[n.type] || ICONS.pc) + '<text y="' + (n.type === "router" ? 31 : 28) + '">' + esc(n.label || "") + "</text></g>";
+  });
+  return s + "</svg>";
+}
+
+/* ======================= lesson engine ======================= */
+let LS = null;
+function lessonFromSkill(sid){
+  const sk = SKMAP[sid], N = sk.size || 10, now = Date.now();
+  const pool = QS.filter(q => q.skill === sid);
+  const due = pool.filter(q => isDue(q.id)).sort((a, b) => db.q[a.id].due - db.q[b.id].due);
+  const unseen = pool.filter(q => !db.q[q.id]);
+  const rest = shuffle(pool.filter(q => db.q[q.id] && !isDue(q.id))).sort((a, b) => qStrength(db.q[a.id]) - qStrength(db.q[b.id]));
+  let nGen = sk.gen ? (pool.length < 5 ? N - Math.min(pool.length, 2) : Math.round(N * .3)) : 0;
+  const nStatic = N - nGen, picked = [], seen = new Set();
+  [due.slice(0, 4), unseen, due.slice(4), rest].forEach(list => list.forEach(q => { if (picked.length < nStatic && !seen.has(q.id)){ seen.add(q.id); picked.push(q); } }));
+  if (sk.gen) nGen += nStatic - picked.length;
+  const gens = []; const off = rnd(0, 20);
+  for (let i = 0; i < nGen; i++) gens.push(makeGen(sk.gen[(i + off) % sk.gen.length]));
+  return shuffle(picked.concat(gens));
+}
+function startLesson(items, opts){
+  if (!items.length){ toast("Nothing to practise here yet."); return; }
+  LS = Object.assign({ items: items.map(q => ({ q, first:true, root:null, kind:db.q[q.id] ? (isDue(q.id) ? "REVIEW" : "") : (q.type === "gen" ? "DRILL" : "NEW") })),
+    i:0, xp:0, right:0, wrong:0, firstTry:0, total:items.length, used:new Set(items.map(q => q.id)), follow:{},
+    p0: readiness().p, lv0: levelOf(totalXP()).L, streak0: dayXP(ymd()) > 0, t0: Date.now() }, opts || {});
+  $("lxp").textContent = "0 XP";
+  $("lesson").classList.add("on");
+  showQ();
+}
+function setReady(v){ $("lcheck").disabled = !v; }
+function showQ(){
+  const it = LS.items[LS.i], q = it.q;
+  LS.locked = false;
+  cancelAnimationFrame(LS.raf);
+  $("fb").className = "fb";
+  $("lcheck").disabled = true;
+  $("lcheck").textContent = "Check";
+  $("lbar").style.width = (LS.i / LS.items.length * 100) + "%";
+  const ob = q.obj === "F" ? "Foundations" : (q.obj + " · " + (OBJMAP[q.obj] ? OBJMAP[q.obj].t : ""));
+  let meta = '<div class="qmeta"><span class="tag dim">' + esc(ob) + "</span>";
+  if (it.kind) meta += '<span class="tag' + (it.kind === "REVIEW" ? " warn" : it.kind === "SIMILAR" || it.kind === "TRY AGAIN" ? " xp" : "") + '">' + it.kind + "</span>";
+  meta += "</div>";
+  const body = $("lbody");
+  body.innerHTML = meta + '<div class="qtext">' + q.q + "</div>" + (q.diagram && q.type !== "tap" ? diagramSvg(q.diagram, false) : "") + '<div id="qa"></div>';
+  body.scrollTop = 0;
+  const el = $("qa");
+  LS.ctl = ({ mcq: rChoice, multi: rChoice, order: rOrder, match: rMatch, cli: rCli, tap: rTap, gen: rGen })[q.type](q, el);
+}
+
+function rChoice(q, el){
+  const multi = q.type === "multi", order = shuffle(q.opts.map((_, i) => i)), sel = new Set();
+  el.innerHTML = (multi ? '<div class="hint">Choose ' + q.ans.length + "</div>" : "") +
+    order.map((oi, k) => '<button class="opt" data-i="' + oi + '"><span class="ol">' + "ABCDEFG"[k] + "</span><span>" + q.opts[oi] + "</span></button>").join("");
+  const btns = [...el.querySelectorAll(".opt")];
+  btns.forEach(b => b.onclick = () => {
+    if (LS.locked) return;
+    const i = +b.dataset.i;
+    if (multi){ if (sel.has(i)) sel.delete(i); else if (sel.size < q.ans.length) sel.add(i); }
+    else { sel.clear(); sel.add(i); }
+    btns.forEach(x => x.classList.toggle("sel", sel.has(+x.dataset.i)));
+    setReady(multi ? sel.size === q.ans.length : sel.size === 1);
+  });
+  return { check(){
+    const ans = multi ? q.ans : [q.ans];
+    const ok = sel.size === ans.length && ans.every(a => sel.has(a));
+    btns.forEach(x => { const i = +x.dataset.i; x.classList.remove("sel"); if (ans.includes(i)) x.classList.add("right"); else if (sel.has(i)) x.classList.add("wrong"); });
+    const extra = [...sel].filter(i => !ans.includes(i)).map(i => q.whyOpt && q.whyOpt[i]).filter(Boolean);
+    return { ok, correct: ans.map(i => q.opts[i]).join("<br>"), extra };
+  } };
+}
+function rOrder(q, el){
+  let bank = shuffle(q.items.map((t, i) => ({ t, i })));
+  if (bank.length > 1 && bank.every((b, k) => b.i === k)) bank.reverse();
+  const placed = [];
+  function draw(){
+    el.innerHTML = '<div class="slots">' + (placed.length ? placed.map((p, k) => '<button class="ch" data-k="' + k + '"><em>' + (k + 1) + "</em>" + p.t + "</button>").join("") : '<div class="empty">Tap the items in order</div>') + "</div>" +
+      '<div class="bank">' + bank.map((b, k) => '<button class="ch' + (placed.includes(b) ? " used" : "") + '" data-b="' + k + '">' + b.t + "</button>").join("") + "</div>";
+    el.querySelectorAll("[data-b]").forEach(x => x.onclick = () => { if (LS.locked) return; const b = bank[+x.dataset.b]; if (!placed.includes(b)) placed.push(b); draw(); });
+    el.querySelectorAll("[data-k]").forEach(x => x.onclick = () => { if (LS.locked) return; placed.splice(+x.dataset.k, 1); draw(); });
+    setReady(placed.length === q.items.length);
+  }
+  draw();
+  return { check(){
+    const ok = placed.every((p, k) => p.i === k);
+    el.querySelectorAll(".slots .ch").forEach((x, k) => x.classList.add(placed[k].i === k ? "right" : "wrong"));
+    return { ok, correct: q.items.join(" → "), extra: [] };
+  } };
+}
+function rMatch(q, el){
+  const left = shuffle(q.pairs.map((p, i) => ({ t:p[0], i }))), right = shuffle(q.pairs.map((p, i) => ({ t:p[1], i })));
+  let sL = null, sR = null, mistakes = 0; const done = new Set();
+  el.innerHTML = '<div class="mgrid"><div class="col">' + left.map(x => '<button class="mi" data-s="L" data-i="' + x.i + '">' + x.t + "</button>").join("") +
+    '</div><div class="col">' + right.map(x => '<button class="mi" data-s="R" data-i="' + x.i + '">' + x.t + "</button>").join("") + "</div></div>";
+  const all = [...el.querySelectorAll(".mi")];
+  const btn = (s, i) => all.find(x => x.dataset.s === s && +x.dataset.i === i);
+  all.forEach(b => b.onclick = () => {
+    if (LS.locked) return;
+    const i = +b.dataset.i;
+    if (done.has(i)) return;
+    if (b.dataset.s === "L") sL = (sL === i ? null : i); else sR = (sR === i ? null : i);
+    all.forEach(x => x.classList.remove("sel"));
+    if (sL != null) btn("L", sL).classList.add("sel");
+    if (sR != null) btn("R", sR).classList.add("sel");
+    if (sL != null && sR != null){
+      const a = btn("L", sL), c = btn("R", sR);
+      a.classList.remove("sel"); c.classList.remove("sel");
+      if (sL === sR){ done.add(sL); a.classList.add("done"); c.classList.add("done"); }
+      else { mistakes++; [a, c].forEach(x => { x.classList.remove("shake"); void x.offsetWidth; x.classList.add("shake"); setTimeout(() => x.classList.remove("shake"), 400); }); }
+      sL = sR = null;
+      if (done.size === q.pairs.length){ setReady(true); setTimeout(doCheck, 350); }
+    }
+  });
+  return { check(){
+    return { ok: mistakes === 0, correct: q.pairs.map(p => p[0] + " → " + p[1]).join("<br>"),
+      extra: mistakes ? ["You made " + mistakes + " wrong pairing" + (mistakes > 1 ? "s" : "") + " before getting there."] : [] };
+  } };
+}
+function rCli(q, el){
+  el.innerHTML = '<div class="term" id="term"><span class="pr">' + esc(q.prompt || "R1#") + '</span><input id="cliIn" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="done"></div><div class="hint" style="margin-top:10px">IOS abbreviations work, e.g. <code>sh int</code> or <code>no shut</code>.</div>';
+  const inp = $("cliIn");
+  inp.oninput = () => setReady(inp.value.trim().length > 0);
+  inp.onkeydown = e => { if (e.key === "Enter" && inp.value.trim()) { e.preventDefault(); doCheck(); } };
+  setTimeout(() => inp.focus(), 60);
+  return { check(){
+    const ok = q.ans.some(a => cliMatch(inp.value, a));
+    inp.blur(); inp.readOnly = true; $("term").classList.add(ok ? "right" : "wrong");
+    return { ok, correct: "<code>" + esc(q.ans[0]) + "</code>", extra: [] };
+  } };
+}
+function rTap(q, el){
+  el.innerHTML = diagramSvg(q.diagram, true) + '<div class="hint" style="margin-top:-6px">Tap a device or link to select it.</div>';
+  let sel = null;
+  const gs = [...el.querySelectorAll(".tp")];
+  gs.forEach(g => g.addEventListener("click", () => {
+    if (LS.locked) return;
+    sel = g.dataset.id; gs.forEach(x => x.classList.toggle("sel", x.dataset.id === sel)); setReady(true);
+  }));
+  return { check(){
+    gs.forEach(x => { x.classList.remove("sel"); if (x.dataset.id === q.ans) x.classList.add("right"); else if (x.dataset.id === sel) x.classList.add("wrong"); });
+    const t = q.diagram.links.concat(q.diagram.nodes).find(x => x.id === q.ans);
+    return { ok: sel === q.ans, correct: esc(t ? (t.label || t.id) : q.ans), extra: [] };
+  } };
+}
+function rGen(q, el){
+  el.innerHTML = '<input id="genIn" class="gin" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="done" placeholder="' + esc(q.ph || "") + '"' + (q.input === "ip" || q.input === "num" ? ' inputmode="decimal"' : "") + ">";
+  const inp = $("genIn");
+  inp.oninput = () => setReady(inp.value.trim().length > 0);
+  inp.onkeydown = e => { if (e.key === "Enter" && inp.value.trim()) { e.preventDefault(); doCheck(); } };
+  setTimeout(() => inp.focus(), 60);
+  return { check(){
+    const r = q.check(inp.value), ok = r === true;
+    inp.blur(); inp.readOnly = true; inp.classList.add(ok ? "right" : "wrong");
+    return { ok, correct: "<code>" + esc(q.ans) + "</code>", extra: r === "close" ? ["Same address, but not the shortest form. Drop every leading zero and use :: for the longest zero run."] : [] };
+  } };
+}
+
+function doCheck(){
+  if (!LS || LS.locked) return;
+  LS.locked = true;
+  const it = LS.items[LS.i], q = it.q, res = LS.ctl.check();
+  if (it.first){ record(q.id, res.ok); if (res.ok) LS.firstTry++; }
+  let gain = 0;
+  if (res.ok){ LS.right++; gain = it.root ? 5 : 10; }
+  else {
+    LS.wrong++;
+    const root = it.root || it;
+    LS.follow[root.q.id] = (LS.follow[root.q.id] || 0) + 1;
+    if (LS.follow[root.q.id] <= 2){
+      const sim = findSimilar(q);
+      if (sim){ LS.used.add(sim.id); LS.items.splice(LS.i + 1, 0, { q:sim, first:true, root, kind:"SIMILAR" }); }
+      else LS.items.push({ q, first:false, root, kind:"TRY AGAIN" });
+    }
+  }
+  if (gain){ LS.xp += gain; addXP(gain); $("lxp").textContent = LS.xp + " XP"; }
+  save();
+  /* feedback */
+  const fb = $("fb");
+  fb.className = "fb " + (res.ok ? "good" : "badf");
+  $("fbh").innerHTML = res.ok ? pick(["Correct!", "Nice!", "Spot on.", "Nailed it.", "Clean."]) + ' <span class="tag xp">+' + gain + " XP</span>" : "Not quite";
+  let t = "";
+  if (!res.ok) t += '<div class="ca">Correct answer:<br><b>' + res.correct + "</b></div>";
+  res.extra.forEach(x => t += "<p>" + x + "</p>");
+  if (q.why) t += "<p>" + q.why + "</p>";
+  if (!res.ok){
+    const nx = LS.items[LS.i + 1];
+    if (nx && nx.kind === "SIMILAR" && nx.root === (it.root || it)) t += '<p style="color:var(--xp)">A similar question is next.</p>';
+  }
+  $("fbt").innerHTML = t;
+  $("fbcard").style.display = (q.card && C.cards[q.card]) ? "" : "none";
+  $("fbnext").className = "btn " + (res.ok ? "ok" : "badb");
+  LS.raf = requestAnimationFrame(() => fb.classList.add("on"));
+}
+function findSimilar(q){
+  if (q.type === "gen") return makeGen(q.kind);
+  const pool = QS.filter(x => x.id !== q.id && !LS.used.has(x.id));
+  return pool.find(x => q.sim && x.sim === q.sim) || pool.find(x => q.card && x.card === q.card && x.obj === q.obj) || null;
+}
+function nextQ(){
+  LS.i++;
+  if (LS.i >= LS.items.length) finishLesson(); else showQ();
+}
+function finishLesson(){
+  const perfect = LS.wrong === 0, bonus = (LS.skill ? 10 : 5) + (perfect ? 10 : 0);
+  LS.xp += bonus; addXP(bonus);
+  const acc = LS.right / Math.max(1, LS.right + LS.wrong);
+  if (LS.skill){ const s = db.skills[LS.skill] || { c:0, b:0 }; s.c = Math.min(3, (s.c || 0) + 1); s.b = Math.max(s.b || 0, Math.round(acc * 100)); s.ts = Date.now(); db.skills[LS.skill] = s; }
+  save();
+  $("lbar").style.width = "100%";
+  const p1 = readiness().p, r0 = rankOf(LS.p0), r1 = rankOf(p1), lv = levelOf(totalXP()), secs = Math.round((Date.now() - LS.t0) / 1000);
+  let h = '<div class="burst">' + badge(r1, 84) + "</div>";
+  h += "<h1>" + (perfect ? "Perfect lesson!" : "Lesson complete!") + "</h1>";
+  h += '<div class="sub">' + (LS.title ? esc(LS.title) : "") + "</div>";
+  h += '<div class="rtiles"><div style="border-color:var(--xp)"><span style="color:var(--xp)">TOTAL XP</span><b>' + LS.xp + '</b></div><div style="border-color:var(--ok)"><span style="color:var(--ok)">ACCURACY</span><b>' + Math.round(acc * 100) + '%</b></div><div style="border-color:var(--acc)"><span style="color:var(--acc)">TIME</span><b>' + Math.floor(secs / 60) + ":" + pad(secs % 60) + "</b></div></div>";
+  const up = r1.step > r0.step, down = r1.step < r0.step;
+  h += '<div class="rk-move"><div>' + badge(r0, 40) + '<div class="rn">' + r0.full + '</div></div><div class="ar">' + (up ? "▲" : down ? "▼" : "→") + "</div><div>" + badge(r1, 40) + '<div class="rn">' + r1.full + "</div></div></div>";
+  h += '<div class="muted">Readiness ' + (LS.p0 * 100).toFixed(1) + "% → <b style=\"color:var(--txt)\">" + (p1 * 100).toFixed(1) + "%</b>" + (up ? " · ranked up!" : "") + "</div>";
+  if (!LS.streak0) h += '<div class="card" style="margin-top:14px;width:100%;border-color:var(--flame)"><b style="color:var(--flame);font-family:var(--num);font-size:18px">🔥 ' + streak() + " day streak</b><div class=\"muted\">Streak extended for today.</div></div>";
+  if (lv.L > LS.lv0) h += '<div class="card" style="margin-top:10px;width:100%;border-color:var(--xp)"><b style="color:var(--xp);font-family:var(--num);font-size:18px">Level ' + lv.L + "!</b><div class=\"muted\">You levelled up.</div></div>";
+  $("resbody").innerHTML = h;
+  $("lesson").classList.remove("on");
+  $("results").classList.add("on");
+  LS = null;
+}
+$("lcheck").onclick = doCheck;
+$("fbnext").onclick = nextQ;
+$("fbcard").onclick = () => { const it = LS && LS.items[LS.i]; if (it) openCard(it.q.card); };
+$("lquit").onclick = () => {
+  if (LS && LS.i > 0 && !confirm("Quit this lesson? XP and answers so far are kept.")) return;
+  $("lesson").classList.remove("on"); LS = null; renderAll();
+};
+$("resdone").onclick = () => { $("results").classList.remove("on"); renderAll(); };
+
+/* ======================= practice queues ======================= */
+function unlockedQs(){ return QS.filter(q => skillState(q.skill) !== "lock"); }
+function dueItems(){
+  const out = unlockedQs().filter(q => isDue(q.id)).sort((a, b) => db.q[a.id].due - db.q[b.id].due);
+  for (const k in GEN_OBJ) if (isDue("g:" + k)) out.push(makeGen(k));
+  return out;
+}
+function mistakeItems(){
+  const out = unlockedQs().filter(q => { const r = db.q[q.id]; return r && r.h.slice(-1) === "0"; });
+  for (const k in GEN_OBJ){ const r = db.q["g:" + k]; if (r && r.h.slice(-1) === "0") out.push(makeGen(k)); }
+  return out;
+}
+function objItems(obj, n){
+  const qs = unlockedQs().filter(q => q.obj === obj).sort((a, b) => qStrength(db.q[a.id]) - qStrength(db.q[b.id]));
+  const gens = (OBJ_ITEMS[obj] || []).filter(id => id.indexOf("g:") === 0).map(id => id.slice(2));
+  const out = qs.slice(0, n);
+  let i = 0; while (out.length < n && gens.length){ out.push(makeGen(gens[i++ % gens.length])); if (i > 40) break; }
+  return shuffle(out);
+}
+function weakestObj(){
+  let best = null;
+  Object.keys(OBJ_ITEMS).forEach(o => {
+    if (!OBJ_ITEMS[o].length || !unlockedQs().some(q => q.obj === o)) return;
+    const m = objMastery(o).m;
+    if (!best || m < best.m) best = { o, m };
+  });
+  return best;
+}
+
+/* ======================= flashcards ======================= */
+let FS = null;
+function fcUnlocked(){ const objs = new Set(unlockedQs().map(q => q.obj)); return C.flash.filter(f => objs.has(f.obj)); }
+function fcDue(){ const now = Date.now(); return fcUnlocked().filter(f => !db.fc[f.id] || db.fc[f.id].due <= now); }
+function startFlash(){
+  let deck = fcDue();
+  if (!deck.length) deck = shuffle(fcUnlocked()).slice(0, 10);
+  deck = shuffle(deck).slice(0, 15);
+  if (!deck.length){ toast("Unlock a skill first."); return; }
+  FS = { deck, i:0, xp:0 };
+  $("fxp").textContent = "0 XP";
+  $("flash").classList.add("on");
+  showFlash();
+}
+function showFlash(){
+  const f = FS.deck[FS.i];
+  $("fcard").classList.remove("flip");
+  $("fbtns").style.visibility = "hidden";
+  $("fobj").textContent = f.obj === "F" ? "FOUNDATIONS" : "OBJECTIVE " + f.obj;
+  $("ffront").textContent = f.f;
+  setTimeout(() => $("fback").textContent = f.b, 150);
+  $("fbar").style.width = (FS.i / FS.deck.length * 100) + "%";
+}
+$("fcard").onclick = () => { $("fcard").classList.toggle("flip"); $("fbtns").style.visibility = "visible"; };
+$("fbtns").querySelectorAll("button").forEach(b => b.onclick = () => {
+  const g = +b.dataset.g, f = FS.deck[FS.i], now = Date.now(), r = db.fc[f.id] || { box:0 };
+  r.box = g === 0 ? 0 : Math.min(5, (r.box || 0) + g);
+  r.due = now + (g === 0 ? 0 : INTERVALS[r.box] * DAY); r.ts = now;
+  db.fc[f.id] = r;
+  const x = g === 0 ? 1 : 2; FS.xp += x; addXP(x); $("fxp").textContent = FS.xp + " XP";
+  if (g === 0) FS.deck.push(f);
+  save();
+  FS.i++;
+  if (FS.i >= FS.deck.length){ $("flash").classList.remove("on"); toast("Deck done · +" + FS.xp + " XP"); FS = null; renderAll(); }
+  else showFlash();
+});
+$("fquit").onclick = () => { $("flash").classList.remove("on"); FS = null; renderAll(); };
+
+/* ======================= modal helpers ======================= */
+function openSheet(html){ $("sheet").innerHTML = html; $("modal").classList.add("on"); }
+function closeSheet(){ $("modal").classList.remove("on"); }
+$("modal").onclick = e => { if (e.target.id === "modal") closeSheet(); };
+function openCard(id){
+  const c = C.cards[id]; if (!c) return;
+  openSheet('<button class="btn sm ghost x" onclick="closeSheet()">Close</button><span class="tag">' + (c.obj === "F" ? "Foundations" : "Objective " + c.obj) + "</span><h3>" + c.t + '</h3><div class="cb">' + c.b + "</div>");
+}
+
+/* ======================= rendering ======================= */
+const FLAME = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3.5 5 6 5 11a5 5 0 0 1-10 0c0-2.2 1-3.6 2.2-4.8.2 1.6 1 2.6 2 3C11 8.6 11.3 5 12 2z"/></svg>';
+const BOLT = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>';
+function renderTop(){
+  const s = streak(), today = dayXP(ymd()) > 0;
+  $("chStreak").className = "chip fl" + (today ? "" : " cold");
+  $("chStreak").innerHTML = FLAME + s;
+  $("chLevel").innerHTML = BOLT + "Lv " + levelOf(totalXP()).L;
+}
+function ringSvg(frac, col){
+  const r = 27, c = 2 * Math.PI * r;
+  return '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="' + r + '" fill="none" stroke="var(--track)" stroke-width="7"/><circle cx="32" cy="32" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + (c * Math.min(1, frac)) + " " + c + '"/></svg>';
+}
+function renderLearn(){
+  const R = readiness(), rk = rankOf(R.p), tx = dayXP(ymd()), goal = db.settings.goal || 50, s = streak();
+  let h = '<div class="card hero"><div class="ring">' + ringSvg(tx / goal, tx >= goal ? "var(--ok)" : "var(--xp)") + '<div class="rv">' + tx + "<small>/ " + goal + " XP</small></div></div>" +
+    '<div class="hm"><b>' + (tx >= goal ? "Daily goal hit 🎯" : tx > 0 ? "Keep going" : (s ? "Keep your " + s + "-day streak alive" : "Start a streak today")) + '</b><div class="muted">' +
+    (tx >= goal ? "Extra lessons still push your rank up." : (goal - tx) + " XP to today's goal.") + "</div></div>" +
+    '<div class="rk" onclick="go(\'rank\')">' + badge(rk, 46) + "<small>" + rk.name + "</small></div></div>";
+  const cur = currentSkill();
+  C.units.forEach((u, ui) => {
+    const sks = u.skills.filter(id => SKMAP[id]);
+    const locked = sks.length ? sks.every(id => skillState(id) === "lock") : !C.units.slice(0, ui).every(x => x.skills.every(id => crowns(id)));
+    const doneN = sks.filter(id => crowns(id)).length;
+    h += '<div class="unit' + (locked ? " lock" : "") + '"><div class="uh"><div class="un">Unit ' + (ui + 1) + (sks.length ? " · " + doneN + "/" + sks.length + " skills" : "") + "</div><h2>" + u.title + "</h2><p>" + u.sub + "</p></div>";
+    if (sks.length){
+      h += '<div class="path">';
+      const zig = [0, 46, 64, 46, 0, -46, -64, -46];
+      sks.forEach((id, k) => {
+        const sk = SKMAP[id], st = skillState(id), c = crowns(id);
+        h += '<button class="node ' + st + (id === cur ? " cur" : "") + '" style="transform:translateX(' + zig[k % 8] + 'px)" onclick="openSkill(\'' + id + '\')">' +
+          (id === cur ? '<div class="cur-tip">' + (ORDER.indexOf(id) === 0 && !c ? "START" : "NEXT") + "</div>" : "") +
+          '<div class="crowns">' + [1, 2, 3].map(n => '<i class="' + (c >= n ? "on" : "") + '"></i>').join("") + "</div>" +
+          '<div class="nc">' + (st === "lock" ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>' : esc(sk.abbr || sk.title.slice(0, 2))) + '</div><div class="nl">' + sk.title + "</div></button>";
+      });
+      h += "</div>";
+    }
+    if (u.planned && u.planned.length){
+      h += '<div class="planned">' + u.planned.map(o => '<div class="pl"><b>' + o + "</b>" + (OBJMAP[o] ? OBJMAP[o].t : "") + '<span style="margin-left:auto" class="tag dim">Needs content</span></div>').join("") + "</div>";
+    }
+    h += "</div>";
+  });
+  h += '<div class="muted" style="text-align:center;margin-top:22px">Send me your study material and I\'ll turn it into new skills for the dashed topics.</div>';
+  $("pg-learn").innerHTML = h;
+}
+function openSkill(id){
+  const sk = SKMAP[id], st = skillState(id), c = crowns(id);
+  const objs = sk.obj.map(o => o === "F" ? "Foundations" : o + " " + (OBJMAP[o] ? OBJMAP[o].t : "")).join(", ");
+  const m = sk.obj.reduce((a, o) => a + objMastery(o).m, 0) / sk.obj.length;
+  const cards = [...new Set(QS.filter(q => q.skill === id && q.card).map(q => q.card))];
+  let h = '<button class="btn sm ghost x" onclick="closeSheet()">Close</button><span class="tag">' + esc(objs) + "</span><h3>" + sk.title + '</h3><div class="muted" style="margin-bottom:14px">' + sk.desc + "</div>";
+  h += '<div class="row" style="margin-bottom:6px;justify-content:space-between"><span class="muted">Level ' + c + " of 3</span><span class=\"muted\">Mastery " + Math.round(m * 100) + "%</span></div>";
+  h += '<div class="bar" style="margin-bottom:16px"><i style="width:' + Math.round(m * 100) + '%"></i></div>';
+  if (st === "lock"){
+    const prev = ORDER[ORDER.indexOf(id) - 1];
+    h += '<button class="btn full" disabled>Locked · finish ' + esc(SKMAP[prev] ? SKMAP[prev].title : "the previous skill") + " first</button>";
+  } else {
+    h += '<button class="btn pri full" onclick="closeSheet();startSkill(\'' + id + '\')">' + (c >= 3 ? "Practice" : c ? "Start level " + (c + 1) : "Start lesson") + "</button>";
+  }
+  if (cards.length){
+    h += '<div class="hd" style="margin-top:18px">Concept cards</div><div class="row" style="flex-wrap:wrap">' + cards.map(k => '<button class="btn sm ghost" onclick="openCard(\'' + k + '\')">' + C.cards[k].t + "</button>").join("") + "</div>";
+  }
+  openSheet(h);
+}
+function startSkill(id){ startLesson(lessonFromSkill(id), { skill:id, title:SKMAP[id].title }); }
+
+function renderPractice(){
+  const due = dueItems().length, mis = mistakeItems().length, fc = fcDue().length, w = weakestObj();
+  const row = (on, icoBg, ico, title, sub, n, fn) => '<button class="prow' + (on ? "" : " off") + '" ' + (on ? 'onclick="' + fn + '"' : "") + '><div class="pi" style="background:' + icoBg + '">' + ico + '</div><div class="pt"><b>' + title + "</b><span>" + sub + '</span></div><div class="pn">' + (n == null ? "" : n) + "</div></button>";
+  let h = '<div class="hd">Spaced repetition</div>';
+  h += row(due > 0, "rgba(255,181,71,.15);color:var(--warn)", "↻", "Daily review", due ? "Questions due for review now" : "Nothing due. Come back tomorrow.", due || "", "practice('due')");
+  h += row(mis > 0, "var(--bad-soft);color:var(--bad)", "✕", "Fix my mistakes", mis ? "Questions you got wrong last time" : "No outstanding mistakes", mis || "", "practice('mis')");
+  h += row(!!w, "var(--acc-soft);color:var(--acc)", "◎", "Weakest topic", w ? (w.o === "F" ? "Foundations" : w.o + " " + OBJMAP[w.o].t) + " · " + Math.round(w.m * 100) + "%" : "Unlock a skill first", "", "practice('weak')");
+  h += row(fcUnlocked().length > 0, "rgba(155,135,255,.15);color:var(--xp)", "▤", "Flashcards", fc ? fc + " cards due" : "Quick recall, any time", fc || "", "startFlash()");
+  h += '<div class="hd" style="margin-top:20px">Drills</div>';
+  const subOpen = skillState("s-subnet") !== "lock", v6Open = skillState("s-ipv6") !== "lock";
+  h += row(subOpen, "var(--ok-soft);color:var(--ok)", "/24", "Subnet sprint", subOpen ? "10 generated subnetting problems" : "Unlocks with Subnetting Drills", "", "practice('subnet')");
+  h += row(v6Open, "var(--ok-soft);color:var(--ok)", "v6", "IPv6 drill", v6Open ? "Compression and EUI-64, generated" : "Unlocks with IPv6 Addressing", "", "practice('v6')");
+  h += '<div class="hd" style="margin-top:20px">Concept library</div><div class="card" style="padding:6px 12px">';
+  Object.keys(C.cards).forEach(k => { const c = C.cards[k]; h += '<div class="ob" onclick="openCard(\'' + k + '\')"><b>' + (c.obj === "F" ? "F" : c.obj) + '</b><span class="on">' + c.t + '</span><span style="color:var(--fade)">›</span></div>'; });
+  h += "</div>";
+  $("pg-practice").innerHTML = h;
+}
+function practice(kind){
+  if (kind === "due") startLesson(dueItems().slice(0, 12), { title:"Daily review" });
+  else if (kind === "mis") startLesson(shuffle(mistakeItems()).slice(0, 10), { title:"Fix my mistakes" });
+  else if (kind === "weak"){ const w = weakestObj(); if (w) startLesson(objItems(w.o, 10), { title:"Weakest topic · " + w.o }); }
+  else if (kind === "subnet"){ const k = ["net","bcast","first","last","hosts","mask","fit"]; startLesson(Array.from({ length:10 }, (_, i) => makeGen(k[(i + rnd(0, 6)) % 7])), { title:"Subnet sprint" }); }
+  else if (kind === "v6") startLesson(Array.from({ length:8 }, (_, i) => makeGen(i % 2 ? "v6short" : "eui64")), { title:"IPv6 drill" });
+}
+function practiceObj(o){ const items = objItems(o, 10); if (!items.length){ toast("No unlocked questions for " + o + " yet."); return; } startLesson(items, { title:"Practice · " + o }); }
+
+function renderRank(){
+  const R = readiness(), rk = rankOf(R.p), lv = levelOf(totalXP()), xp = totalXP(), s = streak();
+  const nextP = rk.ssl ? 1 : stepToP(rk.step + 1);
+  let h = '<div class="card rankhero">' + badge(rk, 96) + "<h2>" + rk.name + '</h2><div class="div">' + (rk.ssl ? "Top rank" : "Division " + rk.div + " of 4") + "</div>";
+  if (!rk.ssl) h += '<div class="pips">' + [1, 2, 3, 4].map(n => '<i class="' + (rk.div >= n ? "on" : "") + '"></i>').join("") + "</div>";
+  h += '<div style="margin-top:16px" class="row"><div style="flex:1;text-align:left"><div class="big">' + (R.p * 100).toFixed(1) + '<span style="font-size:18px">%</span></div><div class="muted">exam readiness</div></div>' +
+    '<div style="text-align:right"><div class="big" style="font-size:22px;color:var(--fade)">' + (rk.ssl ? "—" : (nextP * 100).toFixed(1) + "%") + '</div><div class="muted">next division</div></div></div>';
+  h += '<div class="bar" style="margin-top:10px"><i style="width:' + (rk.ssl ? 100 : rk.frac * 100) + '%"></i></div>';
+  h += '<div class="verdict">' + verdict(R.p) + "</div></div>";
+
+  h += '<div class="card"><div class="hd">Content coverage <span>' + R.covered + " of " + C.objectives.length + " objectives</span></div>" +
+    '<div class="muted">The app only holds questions for ' + R.covered + " objectives so far, which caps your readiness at <b style=\"color:var(--txt)\">" + Math.round(R.maxR * 100) + "%</b> (" + rankOf(R.maxR).name + "). Send me material for the other topics to raise the ceiling.</div></div>";
+
+  h += '<div class="card"><div class="hd">Blueprint breakdown <span>tap a domain</span></div>';
+  R.doms.forEach((x, i) => {
+    h += '<div class="dom" id="dom' + i + '"><div class="dt" onclick="this.parentNode.classList.toggle(\'open\')"><div>' + x.d.id + ". " + x.d.name + "</div><span>" + Math.round(x.avg * 100) + "% · weight " + x.d.w + '%</span></div><div class="bar"><i style="width:' + Math.round(x.avg * 100) + '%"></i></div><div class="objs">';
+    x.ms.forEach(m => {
+      h += '<div class="ob' + (m.has ? "" : " none") + '" ' + (m.has ? 'onclick="practiceObj(\'' + m.o.id + '\')"' : "") + "><b>" + m.o.id + '</b><span class="on">' + m.o.t + '</span><span class="ov2" style="color:' + (m.has ? (m.m > .8 ? "var(--ok)" : m.m > .4 ? "var(--acc)" : "var(--warn)") : "var(--fade)") + '">' + (m.has ? Math.round(m.m * 100) + "%" : "—") + "</span></div>";
+    });
+    h += "</div></div>";
+  });
+  h += '<div class="muted">Mastery needs recent, mostly correct answers across up to ' + MASTERY_N + " questions per objective. Topics you haven't touched for two weeks slowly decay, so keep up your reviews.</div></div>";
+
+  h += '<div class="card"><div class="hd">Level and streak</div><div class="row" style="margin-bottom:8px;justify-content:space-between"><b style="font-family:var(--num);font-size:20px;color:var(--xp)">Level ' + lv.L + '</b><span class="muted">' + lv.cur + " / " + lv.need + ' XP</span></div><div class="bar xp"><i style="width:' + (lv.cur / lv.need * 100) + '%"></i></div>';
+  let n = 0, c = 0; for (const k in db.q){ n += db.q[k].n || 0; c += db.q[k].c || 0; }
+  h += '<div class="kv" style="margin-top:14px"><div><b style="color:var(--flame)">' + s + '</b><span>day streak</span></div><div><b>' + xp.toLocaleString("en-AU") + '</b><span>total XP</span></div><div><b>' + n + '</b><span>answers</span></div><div><b>' + (n ? Math.round(c / n * 100) : 0) + '%</b><span>accuracy</span></div></div>';
+  const days = []; for (let i = 13; i >= 0; i--){ const d = new Date(); d.setDate(d.getDate() - i); days.push(d); }
+  const mx = Math.max(db.settings.goal || 50, ...days.map(d => dayXP(ymd(d))));
+  h += '<div class="hd" style="margin-top:16px">Last 14 days</div><div class="days">' + days.map((d, i) => { const v = dayXP(ymd(d)); return '<div><i class="' + (v ? "" : "zero") + (i === 13 ? " today" : "") + '" style="height:' + Math.max(3, v / mx * 100) + '%"></i></div>'; }).join("") + "</div>";
+  h += '<div class="dlab">' + days.map(d => "<span>" + "SMTWTFS"[d.getDay()] + "</span>").join("") + "</div></div>";
+
+  h += '<div class="card"><div class="hd">The ladder <span>GC I = exam ready</span></div><div class="ladder">';
+  for (let t = 0; t < 7; t++) for (let sub = 1; sub <= 3; sub++){
+    const r = { tier:t, sub, div:1 }, me = rk.tier === t && rk.sub === sub && !rk.ssl, st = (t * 3 + sub - 1) * 4;
+    h += '<div class="' + (me ? "me" : "") + '">' + badge(r, me ? 40 : 30) + "<br>" + TIERS[t].n.replace("Grand Champion", "GC") + " " + ROMAN[sub] + "<br>" + Math.round(stepToP(st) * 100) + "%</div>";
+  }
+  h += '<div class="' + (rk.ssl ? "me" : "") + '">' + badge({ ssl:true }, rk.ssl ? 40 : 30) + "<br>SSL<br>95%</div></div></div>";
+  $("pg-rank").innerHTML = h;
+}
+
+function renderSet(){
+  const P = db.push, conn = connected();
+  let h = '<div class="card"><div class="hd">Sync <span>GitHub Gist, same as your calorie tracker</span></div>' +
+    '<div class="fld"><label class="fl">GitHub token (classic, gist scope)</label><input type="password" id="tok" placeholder="ghp_…" value="' + esc(cfg.token || "") + '" autocomplete="off"></div>' +
+    '<div class="fld"><label class="fl">Gist ID</label><input type="text" id="gid" placeholder="leave empty, then Create new" value="' + esc(cfg.gist || "") + '" autocomplete="off" autocapitalize="off"></div>' +
+    '<div class="g2"><button class="btn sm" onclick="createGist()">Create new</button><button class="btn sm pri" onclick="connectGist()">Connect</button></div>' +
+    (conn ? '<div class="g2" style="margin-top:8px"><button class="btn sm ghost" onclick="sync(false)">Sync now</button><button class="btn sm ghost" onclick="disconnect()">Disconnect</button></div>' : "") +
+    '<div class="msg" id="syncMsg">' + (conn ? (cfg.err ? esc(cfg.err) : cfg.last ? "Last synced " + hhmm(cfg.last) + "." : "Connected.") : "Not connected. Progress stays on this device.") + "</div></div>";
+
+  h += '<div class="card"><div class="hd">Daily goal</div><div class="g2" style="grid-template-columns:repeat(4,1fr)">' +
+    [20, 50, 100, 150].map(g => '<button class="btn sm ' + ((db.settings.goal || 50) === g ? "pri" : "ghost") + '" onclick="setGoal(' + g + ')">' + g + "</button>").join("") + '</div><div class="muted" style="margin-top:8px">XP per day. A lesson is roughly 100 to 130 XP.</div></div>';
+
+  h += '<div class="card"><div class="hd">Daily reminder</div>' +
+    '<div class="setrow"><div><b style="font-size:14px">Reminder time</b><div class="muted">Only sent if you haven\'t studied yet that day</div></div><select id="rhour" style="width:110px" onchange="setHour(this.value)">' +
+    Array.from({ length:17 }, (_, i) => i + 6).map(hh => '<option value="' + hh + '"' + (P.hour === hh ? " selected" : "") + ">" + (hh % 12 || 12) + (hh < 12 ? " am" : " pm") + "</option>").join("") + "</select></div>" +
+    '<div class="g2" style="margin-top:10px">' + (P.on ? '<button class="btn sm ghost" onclick="pushOff()">Turn off</button>' : '<button class="btn sm pri" onclick="pushOn()">Turn on</button>') + '<button class="btn sm ghost" onclick="pushTest()">Test on this device</button></div>' +
+    '<div class="msg" id="pushMsg">' + (P.on ? "On · " + Object.keys(P.subs).length + " device(s) · " + esc(P.tz || "") : "Off") + "</div>";
+  if (cfg.vapidPriv){
+    h += '<div class="hd" style="margin-top:14px">One-time GitHub setup</div><div class="muted">Add these three as repository secrets (Settings → Secrets and variables → Actions):</div>' +
+      '<label class="fl" style="margin-top:10px">VAPID_PRIVATE_KEY</label><div class="keybox">' + esc(cfg.vapidPriv) + '</div><button class="btn sm ghost" onclick="copyTxt(cfg.vapidPriv)">Copy key</button>' +
+      '<label class="fl" style="margin-top:10px">GIST_ID</label><div class="keybox">' + esc(cfg.gist || "connect sync first") + "</div>" +
+      '<label class="fl" style="margin-top:10px">GIST_TOKEN</label><div class="muted">The same ghp_ token you pasted above.</div>' +
+      '<div class="muted" style="margin-top:8px">The private key only lives on this device. Once it\'s saved in GitHub you can clear it from here.</div><button class="btn sm ghost" style="margin-top:8px" onclick="forgetKey()">I\'ve saved it, hide the key</button>';
+  }
+  h += '<div class="muted" style="margin-top:12px">No push? <a href="#" onclick="icsReminder();return false" style="color:var(--acc)">Add a daily Calendar reminder instead</a>.</div></div>';
+
+  h += '<div class="card"><div class="hd">Learning</div><div class="setrow"><div><b style="font-size:14px">Unlock all skills</b><div class="muted">Skip ahead on topics you already know</div></div><div class="sw' + (db.settings.unlockAll ? " on" : "") + '" onclick="toggleUnlock()"></div></div></div>';
+
+  h += '<div class="card"><div class="hd">Backup</div><div class="g2"><button class="btn sm ghost" onclick="exportFile()">Export file</button><button class="btn sm ghost" onclick="$(\'impf\').click()">Import file</button></div><input type="file" id="impf" accept="application/json" style="display:none" onchange="importFile(this)">' +
+    '<button class="btn sm ghost full" style="margin-top:8px;color:var(--bad)" onclick="resetAll()">Reset all progress</button></div>';
+
+  h += '<div class="muted" style="text-align:center;margin:10px 0">CCNA Ranked v' + VERSION + " · content v" + esc(C.version) + " · " + esc(C.exam) + "<br>" + QS.length + " questions · " + Object.keys(C.cards).length + " concept cards · " + C.flash.length + " flashcards · device " + cfg.dev + "</div>";
+  $("pg-set").innerHTML = h;
+}
+function setGoal(g){ db.settings.goal = g; db.settings.ts = Date.now(); save(); renderAll(); }
+function toggleUnlock(){ db.settings.unlockAll = !db.settings.unlockAll; db.settings.ts = Date.now(); save(); renderAll(); }
+function copyTxt(t){ (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("Copied"), () => toast("Press and hold the key to copy it")); }
+function forgetKey(){ if (!confirm("Only do this once VAPID_PRIVATE_KEY is saved in GitHub. Hide it?")) return; delete cfg.vapidPriv; saveCfg(); renderSet(); }
+
+let page = "learn";
+function go(p){
+  page = p;
+  document.querySelectorAll("#tabbar button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
+  document.querySelectorAll(".page").forEach(x => x.classList.toggle("on", x.id === "pg-" + p));
+  renderPage(); $("scroll").scrollTop = 0;
+}
+function renderPage(){ ({ learn:renderLearn, practice:renderPractice, rank:renderRank, set:renderSet })[page](); }
+function renderAll(){ renderTop(); renderPage(); }
+document.querySelectorAll("#tabbar button").forEach(b => b.onclick = () => go(b.dataset.p));
+
+/* ======================= backup ======================= */
+function download(name, text, type){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function exportFile(){ download("ccna-ranked-" + ymd() + ".json", JSON.stringify(payload(), null, 1), "application/json"); }
+function importFile(inp){
+  const f = inp.files && inp.files[0]; if (!f) return;
+  f.text().then(t => { merge(JSON.parse(t)); save(); renderAll(); toast("Imported and merged"); }).catch(e => toast("Import failed: " + e.message));
+  inp.value = "";
+}
+function resetAll(){
+  if (!confirm("Erase ALL progress (XP, streak, rank, reviews)?")) return;
+  if (!confirm("Really? If sync is on, this also overwrites the gist. It can't be undone.")) return;
+  const goal = db.settings.goal, push = db.push;
+  db = blankDb(); db.settings.goal = goal; db.settings.ts = Date.now(); db.push = push;
+  try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e){}
+  if (connected()) pushNow().then(() => toast("Reset and gist overwritten"), e => toast(e.message));
+  renderAll();
+}
+function icsReminder(){
+  const hh = db.push.hour || 19, d = new Date(), st = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "T" + pad(hh) + "0000";
+  const now = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+  const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//CCNA Ranked//EN","BEGIN:VEVENT","UID:ccna-ranked-daily-" + cfg.dev,"DTSTAMP:" + now,"DTSTART:" + st,"DURATION:PT15M","RRULE:FREQ=DAILY",
+    "SUMMARY:CCNA Ranked · keep your streak","DESCRIPTION:One lesson keeps the streak alive. " + location.href.split("#")[0],"BEGIN:VALARM","TRIGGER:PT0M","ACTION:DISPLAY","DESCRIPTION:CCNA study time","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+  download("ccna-reminder.ics", ics, "text/calendar");
+}
+
+/* ======================= sync (GitHub Gist) ======================= */
+let pushTimer = null, busy = false, dirty = false;
+function connected(){ return !!(cfg.token && cfg.gist); }
+function status(state, msg){ $("dot").className = state; $("dotTxt").textContent = msg; }
+function refreshStatus(){
+  if (!connected()) return status("off", "LOCAL");
+  if (busy) return status("busy", "SYNCING");
+  if (navigator.onLine === false) return status("err", "OFFLINE");
+  if (cfg.err) return status("err", "SYNC ERR");
+  status("ok", cfg.last ? "SYNCED " + hhmm(cfg.last) : "CONNECTED");
+}
+function gh(path, opts){
+  opts = opts || {};
+  opts.headers = { "Accept":"application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28", "Authorization":"Bearer " + cfg.token };
+  if (opts.body) opts.headers["Content-Type"] = "application/json";
+  return fetch(API + path, opts).then(res => {
+    if (!res.ok) return res.text().then(t => { let m = "HTTP " + res.status; try { const j = JSON.parse(t); if (j.message) m += ": " + j.message; } catch(e){} throw new Error(m); });
+    return res.json();
+  });
+}
+function payload(){ return { v:1, app:"ccna-ranked", settings:db.settings, days:db.days, q:db.q, skills:db.skills, fc:db.fc, push:db.push }; }
+let stale = false;
+function merge(remote){
+  remote = normalise(remote);
+  let changed = false; stale = false;
+  if ((remote.settings.ts || 0) > (db.settings.ts || 0)){ db.settings = remote.settings; changed = true; }
+  else if ((db.settings.ts || 0) > (remote.settings.ts || 0)) stale = true;
+  /* daily XP is a per-device counter, so the larger value always wins and nothing double counts */
+  for (const k in remote.days){
+    const t = remote.days[k], m = db.days[k] || (db.days[k] = {});
+    for (const dv in t){ if ((t[dv] || 0) > (m[dv] || 0)){ m[dv] = t[dv]; changed = true; } else if ((m[dv] || 0) > (t[dv] || 0)) stale = true; }
+    for (const dv in m) if (!(dv in t)) stale = true;
+  }
+  for (const k in db.days) if (!(k in remote.days)) stale = true;
+  [["q"], ["fc"]].forEach(([key]) => {
+    const mine = db[key], theirs = remote[key];
+    for (const id in theirs){ const t = theirs[id], m = mine[id]; if (!m || (t.ts || 0) > (m.ts || 0)){ mine[id] = t; changed = true; } else if ((m.ts || 0) > (t.ts || 0)) stale = true; }
+    for (const id in mine) if (!(id in theirs)) stale = true;
+  });
+  for (const id in remote.skills){
+    const t = remote.skills[id], m = db.skills[id];
+    if (!m){ db.skills[id] = t; changed = true; continue; }
+    if ((t.c || 0) > (m.c || 0)){ m.c = t.c; changed = true; } else if ((m.c || 0) > (t.c || 0)) stale = true;
+    if ((t.b || 0) > (m.b || 0)){ m.b = t.b; changed = true; } else if ((m.b || 0) > (t.b || 0)) stale = true;
+  }
+  for (const id in db.skills) if (!(id in remote.skills)) stale = true;
+  const rp = remote.push, lp = db.push;
+  if ((rp.ts || 0) > (lp.ts || 0)){ ["on","hour","tz","publicKey"].forEach(k => lp[k] = rp[k]); lp.ts = rp.ts; changed = true; }
+  else if ((lp.ts || 0) > (rp.ts || 0)) stale = true;
+  for (const k in rp.subs) if (!lp.subs[k]){ lp.subs[k] = rp.subs[k]; changed = true; }
+  for (const k in lp.subs) if (!rp.subs[k]) stale = true;
+  return changed;
+}
+function pull(){
+  return gh("/gists/" + cfg.gist).then(g => {
+    const f = g.files && g.files[GFILE];
+    if (!f) return null;
+    if (f.truncated && f.raw_url) return fetch(f.raw_url).then(r => r.json());
+    return JSON.parse(f.content);
+  });
+}
+function pushNow(){ const files = {}; files[GFILE] = { content: JSON.stringify(payload()) }; return gh("/gists/" + cfg.gist, { method:"PATCH", body: JSON.stringify({ files }) }); }
+function setSyncMsg(m, bad){ const el = $("syncMsg"); if (el){ el.textContent = m; el.className = "msg" + (bad ? " bad" : " good"); } }
+function sync(silent){
+  if (!connected() || busy){ refreshStatus(); return Promise.resolve(); }
+  busy = true; refreshStatus();
+  const localDirty = dirty; dirty = false;
+  return pull().then(remote => {
+    const changed = remote ? merge(remote) : false;
+    if (changed){ try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e){} if (!LS && !FS) renderAll(); }
+    if (changed || stale || localDirty || !remote) return pushNow();
+  }).then(() => {
+    cfg.err = ""; cfg.last = Date.now(); saveCfg();
+    if (!silent) setSyncMsg("Synced at " + hhmm(cfg.last) + ".");
+  }).catch(e => {
+    dirty = dirty || localDirty; cfg.err = (e && e.message) || "failed"; saveCfg();
+    if (!silent) setSyncMsg(cfg.err, true);
+  }).then(() => { busy = false; refreshStatus(); });
+}
+function queuePush(){ if (!connected()) return; dirty = true; refreshStatus(); clearTimeout(pushTimer); pushTimer = setTimeout(() => sync(true), 2500); }
+function readFields(){ cfg.token = $("tok").value.trim(); cfg.gist = $("gid").value.trim(); }
+function createGist(){
+  readFields();
+  if (!cfg.token){ setSyncMsg("Paste your token first.", true); return; }
+  setSyncMsg("Creating…");
+  const files = {}; files[GFILE] = { content: JSON.stringify(payload()) };
+  gh("/gists", { method:"POST", body: JSON.stringify({ description:"CCNA Ranked progress", public:false, files }) }).then(g => {
+    cfg.gist = g.id; cfg.err = ""; cfg.last = Date.now(); saveCfg(); renderSet(); refreshStatus();
+    setSyncMsg("Created. Gist ID: " + g.id + ". Paste it into your other devices.");
+  }).catch(e => { cfg.gist = ""; saveCfg(); setSyncMsg(e.message, true); });
+}
+function connectGist(){
+  readFields();
+  if (!cfg.token || !cfg.gist){ setSyncMsg("Need both the token and the gist ID.", true); return; }
+  saveCfg(); setSyncMsg("Connecting…");
+  sync(false).then(() => { renderAll(); });
+}
+function disconnect(){ if (!confirm("Stop syncing on this device? Your progress stays here.")) return; cfg.token = ""; cfg.gist = ""; cfg.err = ""; saveCfg(); refreshStatus(); renderSet(); }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible"){ sync(true); renderTop(); if (!LS && !FS) renderPage(); } });
+window.addEventListener("online", () => sync(true));
+window.addEventListener("offline", refreshStatus);
+
+/* ======================= push reminders ======================= */
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64u = s => { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+function hashStr(s){ let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return "s" + h.toString(36); }
+function pushMsg(m, bad){ const el = $("pushMsg"); if (el){ el.textContent = m; el.className = "msg" + (bad ? " bad" : ""); } }
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+const standalone = window.navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+async function pushOn(){
+  if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)){
+    pushMsg(isIOS && !standalone ? "On iPhone: Share → Add to Home Screen, open the app from that icon, then try again (iOS 16.4 or later)." : "This browser doesn't support push notifications.", true); return;
+  }
+  const perm = await Notification.requestPermission();
+  if (perm !== "granted"){ pushMsg("Notifications were blocked. Allow them in Settings → Notifications → CCNA Ranked.", true); return; }
+  try {
+    pushMsg("Setting up…");
+    const reg = await navigator.serviceWorker.register("sw.js"); await navigator.serviceWorker.ready;
+    if (!db.push.publicKey){
+      const kp = await crypto.subtle.generateKey({ name:"ECDSA", namedCurve:"P-256" }, true, ["sign", "verify"]);
+      db.push.publicKey = b64u(await crypto.subtle.exportKey("raw", kp.publicKey));
+      cfg.vapidPriv = (await crypto.subtle.exportKey("jwk", kp.privateKey)).d; saveCfg();
+      db.push.subs = {};
+    }
+    let sub = await reg.pushManager.getSubscription();
+    if (sub && sub.options && sub.options.applicationServerKey && b64u(sub.options.applicationServerKey) !== db.push.publicKey){ await sub.unsubscribe(); sub = null; }
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey: unb64u(db.push.publicKey) });
+    const j = sub.toJSON();
+    db.push.subs[hashStr(j.endpoint)] = { endpoint:j.endpoint, keys:j.keys, dev:cfg.dev, ts:Date.now() };
+    db.push.on = true; db.push.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; db.push.hour = +$("rhour").value; db.push.ts = Date.now();
+    save(); sync(true); renderSet();
+    pushMsg(cfg.vapidPriv ? "On. Finish the one-time GitHub setup below." : "On for this device.");
+  } catch(e){ pushMsg("Couldn't subscribe: " + e.message, true); }
+}
+function pushOff(){ db.push.on = false; db.push.ts = Date.now(); save(); renderSet(); }
+function setHour(v){ db.push.hour = +v; db.push.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; db.push.ts = Date.now(); save(); }
+async function pushTest(){
+  try {
+    if (!("serviceWorker" in navigator) || !("Notification" in window)) throw new Error(isIOS && !standalone ? "open the app from your Home Screen icon first" : "not supported in this browser");
+    if (Notification.permission !== "granted" && await Notification.requestPermission() !== "granted") throw new Error("permission not granted");
+    const reg = await navigator.serviceWorker.register("sw.js"); await navigator.serviceWorker.ready;
+    await reg.showNotification("CCNA Ranked", { body:"Notifications work on this device. 🔥 " + streak() + " day streak.", icon:"icon-192.png" });
+    pushMsg("Test sent.");
+  } catch(e){ pushMsg("Test failed: " + e.message, true); }
+}
+
+/* ======================= boot ======================= */
+function boot(){
+  const R = readiness(), rk = rankOf(R.p);
+  const lines = [
+    "System Bootstrap, Version 2.0, RELEASE SOFTWARE",
+    "Copyright (c) 2026 CCNA Ranked",
+    "",
+    "Loading curriculum: " + C.skills.length + " skills, " + QS.length + " questions ... <b>[OK]</b>",
+    "Blueprint " + esc(C.exam) + ": " + C.objectives.length + " objectives ... <b>[OK]</b>",
+    "Restoring progress (" + (connected() ? "gist sync" : "local") + ") ... <b>[OK]</b>",
+    "",
+    "Rank: <i>" + rk.full + "</i>   Streak: <i>" + streak() + "d</i>   Lv <i>" + levelOf(totalXP()).L + "</i>",
+    "",
+    "Press RETURN to get started!<u>_</u>"
+  ];
+  const el = $("bootlog"); let i = 0, done = false;
+  const end = () => { if (done) return; done = true; $("boot").classList.add("off"); setTimeout(() => $("boot").style.display = "none", 320); };
+  $("boot").onclick = end;
+  (function step(){ if (done) return; if (i < lines.length){ el.innerHTML += lines[i++] + "\n"; setTimeout(step, i < 3 ? 90 : 140); } else setTimeout(end, 900); })();
+}
+
+/* ======================= start ======================= */
+document.addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  if ($("fb").classList.contains("on")){ e.preventDefault(); nextQ(); }
+  else if (LS && !$("lcheck").disabled && document.activeElement.tagName !== "INPUT"){ e.preventDefault(); doCheck(); }
+});
+renderAll(); refreshStatus(); boot(); sync(true);
+if (db.push.on && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
